@@ -62,6 +62,9 @@
   .wordmark a { color: #fff; text-decoration: none; }
   .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-4); margin-bottom: 14px; }
   .updated { font-size: 12px; color: var(--text-4); margin-top: 10px; }
+  .byline { font-size: 12px; color: var(--text-4); margin-top: 2px; }
+  .byline a { color: var(--text-3); text-decoration: none; }
+  .byline a:hover { color: var(--accent); }
   h1 { font-size: 15px; font-weight: 500; color: var(--text-3); margin-top: 10px; }
   h2 { font-size: 19px; font-weight: 620; margin: 46px 0 12px; letter-spacing: -.01em; }
   h3 { font-size: 16px; font-weight: 600; margin: 26px 0 6px; }
@@ -102,8 +105,19 @@
       "datePublished": "2026-11-25",
       "dateModified": "2026-11-25",
       "image": "https://routerushapp.com/assets/screens/territory-night.webp",
-      "author": { "@id": "https://routerushapp.com/#org" },
-      "publisher": { "@id": "https://routerushapp.com/#org" },
+      "author": {
+        "@type": "Person",
+        "@id": "https://routerushapp.com/#founder",
+        "name": "Fethi Omur",
+        "url": "https://routerushapp.com/press.html#founder"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://routerushapp.com/#org",
+        "name": "RouteRush",
+        "url": "https://routerushapp.com/",
+        "logo": "https://routerushapp.com/assets/routerush-appicon.png"
+      },
       "isPartOf": { "@id": "https://routerushapp.com/#site" },
       "about": { "@id": "https://routerushapp.com/#app" }
     },
@@ -151,6 +165,7 @@
   <div class="wordmark"><a href="/tr/">RouteRush</a></div>
   <h1>Bölge kapmalı koşu nedir?</h1>
   <p class="updated">25 Kasım 2026'da güncellendi</p>
+  <p class="byline">Yazan: <a href="/press.html#founder">Fethi Omur</a></p>
 
   <p class="lead">RouteRush, koşuyu ve bisikleti bölge fethine çeviren bir iOS uygulaması — koşarken turu kapat, içinde kalan sokaklar senin bölgen olur.</p>
   <p>Koşarak bölge fethetmenin fikri bu: kaydettiğin rota haritada bir çizgiden ibaret değil, o çizginin çevrelediği toprak üzerinde bir hak iddiası.</p>
@@ -172,13 +187,13 @@
   <p>Kimse bölgeni yıpratarak elinden alamaz. Bölgen zamanla solmaz. Haritanı yalnızca iki şey değiştirir: toprağının üzerinde tur kapatan bir rakip ya da senin kapattığın yeni bir tur.</p>
 
   <h2>Atlas kapattığın her turu saklar</h2>
-  <p>Bölgen, bugün elinde tuttuğun yerdir. Atlas ise kaydın kendisi: bugüne kadar kapattığın her turu saklar; koşular teal, sürüşler yeşil, bir rakibin sonradan senden aldığı yerler dahil. Harita modlarında Isı Haritası, Bölge ve Rotalar görünümlerinin yanında durur.</p>
+  <p>Bölgen, bugün elinde tuttuğun yerdir. Atlas ise kaydın kendisi: bugüne kadar kapattığın her turu saklar; koşular turkuaz, sürüşler yeşil, bir rakibin sonradan senden aldığı yerler dahil. Harita modlarında Isı Haritası, Bölge ve Rotalar görünümlerinin yanında durur.</p>
 
   <h2>Koşular ve sürüşler</h2>
   <p>Bölge yalnızca koşucular için değil. Bisiklet sürüşü de koşu gibi GPS ile kaydedilir ve bir turu kapatan sürüş de aynı şekilde bölge kapar. Atlas'ta ikisi kendi renklerini korur; hangi yeri koşarak, hangisini bisikletle aldığını görürsün.</p>
 
   <h2>Sıradan bir koşu takip uygulamasından farkı</h2>
-  <p>Bir koşu takip uygulaması nereye gittiğini kaydeder: mesafe, tempo ve haritada bir çizgi. RouteRush bunların hepsini kaydeder, ama burada çizgi sadece fiş, asıl skor toprak. Mesafen Rush Puanı olarak sayılır, koşu serisi bu puanı katlar, koşudan önce senin olmayan yer de üstüne ekstra puan getirir. Ardından Rush Puanı, en fazla otuz koşucunun olduğu haftalık ligdeki sıranı belirler.</p>
+  <p>Bir koşu takip uygulaması nereye gittiğini kaydeder: mesafe, tempo ve haritada bir çizgi. RouteRush bunların hepsini kaydeder, ama burada çizgi sadece kayıt, asıl skor toprak. Mesafen Rush Puanı olarak sayılır, koşu serisi bu puanı katlar, koşudan önce senin olmayan yer de üstüne ekstra puan getirir. Ardından Rush Puanı, en fazla otuz koşucunun olduğu haftalık ligdeki sıranı belirler.</p>
   <p>RouteRush antrenmanlarını Apple Health'ten okuyabilir ve tamamlananları oraya geri yazabilir; yani zaten kullandığın her şeyin yanında yer alır.</p>
 
   <h2>Neye ihtiyacın var?</h2>

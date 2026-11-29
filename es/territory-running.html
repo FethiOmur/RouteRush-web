@@ -62,6 +62,9 @@
   .wordmark a { color: #fff; text-decoration: none; }
   .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-4); margin-bottom: 14px; }
   .updated { font-size: 12px; color: var(--text-4); margin-top: 10px; }
+  .byline { font-size: 12px; color: var(--text-4); margin-top: 2px; }
+  .byline a { color: var(--text-3); text-decoration: none; }
+  .byline a:hover { color: var(--accent); }
   h1 { font-size: 15px; font-weight: 500; color: var(--text-3); margin-top: 10px; }
   h2 { font-size: 19px; font-weight: 620; margin: 46px 0 12px; letter-spacing: -.01em; }
   h3 { font-size: 16px; font-weight: 600; margin: 26px 0 6px; }
@@ -102,8 +105,19 @@
       "datePublished": "2026-11-25",
       "dateModified": "2026-11-25",
       "image": "https://routerushapp.com/assets/screens/territory-night.webp",
-      "author": { "@id": "https://routerushapp.com/#org" },
-      "publisher": { "@id": "https://routerushapp.com/#org" },
+      "author": {
+        "@type": "Person",
+        "@id": "https://routerushapp.com/#founder",
+        "name": "Fethi Omur",
+        "url": "https://routerushapp.com/press.html#founder"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://routerushapp.com/#org",
+        "name": "RouteRush",
+        "url": "https://routerushapp.com/",
+        "logo": "https://routerushapp.com/assets/routerush-appicon.png"
+      },
       "isPartOf": { "@id": "https://routerushapp.com/#site" },
       "about": { "@id": "https://routerushapp.com/#app" }
     },
@@ -151,6 +165,7 @@
   <div class="wordmark"><a href="/es/">RouteRush</a></div>
   <h1>¿Qué es conquistar territorios corriendo?</h1>
   <p class="updated">Actualizado el 25 de noviembre de 2026</p>
+  <p class="byline">Por <a href="/press.html#founder">Fethi Omur</a></p>
 
   <p class="lead">RouteRush es una app de iOS que convierte correr y montar en bici en conquista territorial: cierra un circuito corriendo y las calles de dentro pasan a ser tu territorio.</p>
   <p>Esa es la idea: el recorrido que grabas no es solo una línea en el mapa, es una reivindicación del terreno que esa línea encierra.</p>
@@ -178,7 +193,7 @@
   <p>El territorio no es solo para corredores. Una salida en bici se graba con el GPS igual que una carrera, y una salida que cierra un circuito conquista terreno de la misma manera. En el Atlas cada una mantiene su color, así ves qué terreno tomaste a pie y cuál en bici.</p>
 
   <h2>En qué se diferencia de una app de seguimiento</h2>
-  <p>Una app de seguimiento registra por dónde has ido: distancia, ritmo y una línea en el mapa. RouteRush también registra todo eso, pero aquí la línea es el recibo y el terreno es la puntuación. Tu distancia se cuenta en Puntos Rush, una racha multiplica esa puntuación y el terreno que no era tuyo antes de la carrera suma algo más encima. Después, los Puntos Rush deciden tu puesto en una liga semanal de hasta treinta corredores.</p>
+  <p>Una app de seguimiento registra por dónde has ido: distancia, ritmo y una línea en el mapa. RouteRush también registra todo eso, pero aquí la línea es el justificante y el terreno es la puntuación. Tu distancia se cuenta en Puntos Rush, una racha multiplica esa puntuación y el terreno que no era tuyo antes de la carrera suma algo más encima. Después, los Puntos Rush deciden tu puesto en una liga semanal de hasta treinta corredores.</p>
   <p>RouteRush puede leer tus entrenamientos de Apple Health y volver a escribir allí los completados, así que convive con todo lo que ya usas.</p>
 
   <h2>Qué necesitas</h2>

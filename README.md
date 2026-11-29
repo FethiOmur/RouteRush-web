@@ -139,7 +139,8 @@ Then visit <http://localhost:8899>.
   glass buttons lose their backdrop and pop dark. Map padding frames the
   subject beside the copy (left on desktop, top on phones) and is 0 at p=0
   and p=1. Deeper tiles load on demand, except the landing view: once the opening
-  view is idle, `jumpTo({ preloadOnly: true })` fetches its tiles into the
+  view is idle and the visitor has made a first scroll, touch, pointer or key
+  gesture, `jumpTo({ preloadOnly: true })` fetches its tiles into the
   HTTP cache (on a 6 Mbps line the landing settled 4 s after arrival instead
   of 21 s; the render cache gains nothing, so scrolling back up can still
   show unloaded areas briefly).

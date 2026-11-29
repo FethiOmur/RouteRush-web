@@ -62,6 +62,9 @@
   .wordmark a { color: #fff; text-decoration: none; }
   .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-4); margin-bottom: 14px; }
   .updated { font-size: 12px; color: var(--text-4); margin-top: 10px; }
+  .byline { font-size: 12px; color: var(--text-4); margin-top: 2px; }
+  .byline a { color: var(--text-3); text-decoration: none; }
+  .byline a:hover { color: var(--accent); }
   h1 { font-size: 15px; font-weight: 500; color: var(--text-3); margin-top: 10px; }
   h2 { font-size: 19px; font-weight: 620; margin: 46px 0 12px; letter-spacing: -.01em; }
   h3 { font-size: 16px; font-weight: 600; margin: 26px 0 6px; }
@@ -102,8 +105,19 @@
       "datePublished": "2026-11-25",
       "dateModified": "2026-11-25",
       "image": "https://routerushapp.com/assets/screens/territory-night.webp",
-      "author": { "@id": "https://routerushapp.com/#org" },
-      "publisher": { "@id": "https://routerushapp.com/#org" },
+      "author": {
+        "@type": "Person",
+        "@id": "https://routerushapp.com/#founder",
+        "name": "Fethi Omur",
+        "url": "https://routerushapp.com/press.html#founder"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://routerushapp.com/#org",
+        "name": "RouteRush",
+        "url": "https://routerushapp.com/",
+        "logo": "https://routerushapp.com/assets/routerush-appicon.png"
+      },
       "isPartOf": { "@id": "https://routerushapp.com/#site" },
       "about": { "@id": "https://routerushapp.com/#app" }
     },
@@ -151,6 +165,7 @@
   <div class="wordmark"><a href="/it/">RouteRush</a></div>
   <h1>Cos'è la corsa a conquista di territori?</h1>
   <p class="updated">Aggiornato il 25 novembre 2026</p>
+  <p class="byline">Di <a href="/press.html#founder">Fethi Omur</a></p>
 
   <p class="lead">RouteRush è un'app iOS che trasforma la corsa e la bici in conquista del territorio — chiudi un giro correndo e le strade che restano dentro diventano il tuo territorio.</p>
   <p>La corsa a conquista di territori nasce da qui: il percorso che registri non è solo una linea sulla mappa, è una rivendicazione sul terreno che quella linea racchiude.</p>
@@ -172,13 +187,13 @@
   <p>Nessuno ti logora il territorio, e col tempo non sbiadisce. A cambiare la tua mappa sono solo due cose: un rivale che chiude un giro sopra il tuo terreno, oppure un giro nuovo chiuso da te.</p>
 
   <h2>L'Atlas conserva ogni giro che hai chiuso</h2>
-  <p>Il tuo territorio è quello che tieni oggi. L'Atlas è l'archivio: conserva ogni giro che hai chiuso, teal per le corse e verde per le uscite in bici, compreso il terreno che un rivale ti ha poi preso. Sta accanto alle viste Heatmap, Territorio e Percorsi nelle modalità della mappa.</p>
+  <p>Il tuo territorio è quello che tieni oggi. L'Atlas è l'archivio: conserva ogni giro che hai chiuso, turchese per le corse e verde per le uscite in bici, compreso il terreno che un rivale ti ha poi preso. Sta accanto alle viste Mappa di calore, Territorio e Percorsi nelle modalità della mappa.</p>
 
   <h2>Corse e uscite in bici</h2>
   <p>Il territorio non è solo per chi corre. Un'uscita in bici si registra con il GPS proprio come una corsa, e un'uscita che chiude un giro conquista terreno allo stesso modo. Nell'Atlas le due mantengono i loro colori, così vedi quale terreno hai preso a piedi e quale in bici.</p>
 
   <h2>In cosa è diversa da un'app di tracciamento</h2>
-  <p>Un'app di tracciamento registra dove sei andato: distanza, ritmo e una linea sulla mappa. Anche RouteRush registra tutto questo, ma qui la linea è la ricevuta e il punteggio è il terreno. La distanza si conta in Punti Rush, una serie di corse moltiplica quel punteggio e il terreno che prima della corsa non era tuo aggiunge altro in più. I Punti Rush decidono poi il tuo posto in una lega settimanale fino a trenta runner.</p>
+  <p>Un'app di tracciamento registra dove sei andato: distanza, ritmo e una linea sulla mappa. Anche RouteRush registra tutto questo, ma qui la linea è il resoconto e il punteggio è il terreno. La distanza si conta in Punti Rush, una serie di corse moltiplica quel punteggio e il terreno che prima della corsa non era tuo aggiunge altro in più. I Punti Rush decidono poi il tuo posto in una lega settimanale fino a trenta runner.</p>
   <p>RouteRush può leggere i tuoi allenamenti da Apple Salute e riscriverci quelli completati, così sta accanto a tutto quello che usi già.</p>
 
   <h2>Cosa ti serve</h2>

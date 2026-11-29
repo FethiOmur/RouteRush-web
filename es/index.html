@@ -1209,8 +1209,20 @@
      it takes a plain deep ease-out. It used to start at 14px and run .9s,
      longer than the movement: siblings 60 ms apart were all still a soft
      smear together, so the stagger never read. At 8px / .6s each line is
-     legible about when the next one starts. */
-  [data-reveal] { opacity: 0; transform: translateY(20px); filter: blur(8px); }
+     legible about when the next one starts.
+
+     Nothing is hidden until the visitor first scrolls, touches, clicks or
+     presses a key (the reveal script below arms on that and adds .rv-wait
+     only to elements that are off screen at that moment). A renderer that
+     runs JS but never interacts (search and AI crawlers, link previewers),
+     at any viewport height, therefore gets every section at full opacity,
+     and so does a visit without JS. A person starts at the top of a 460vh
+     hero, so every [data-reveal] is screens away when it arms: the hide is
+     instant (`transition: none`) and off screen, and the entrance on .is-in
+     runs exactly as before. */
+  html.has-motion [data-reveal].rv-wait:not(.is-in) {
+    opacity: 0; transform: translateY(20px); filter: blur(8px); transition: none;
+  }
   /* The last three entries are hover properties, not reveal ones (the bento
      tile's lift and material; see .tile:hover). This list replaces the tile's
      own transition, so they must live here, and they take no delay: the
@@ -2016,7 +2028,7 @@
           <dl>
             <div class="tier">
               <dt>Gratis</dt>
-              <dd>Seguimiento, territorio, ligas, clubes y el feed.</dd>
+              <dd>Seguimiento, territorio, ligas, clubes, retos, planes de entrenamiento y el feed.</dd>
             </div>
             <div class="tier">
               <dt>Pro</dt>
@@ -2364,6 +2376,7 @@
           <li><a href="/terms.html">Términos</a></li>
           <li><a href="/es/credits.html">Créditos</a></li>
           <li><a href="/es/faq.html">FAQ</a></li>
+          <li><a href="/es/territory-running.html">Conquistar territorios</a></li>
           <li><a href="mailto:support@routerushapp.com">Soporte</a></li>
           <li><a href="/press.html">Kit de prensa</a></li>
           <li><a href="/changelog.html">Novedades</a></li>
@@ -2705,6 +2718,11 @@
 
   /* ---------- the live map ---------- */
   let map = null, mapReady = false, labelsOn = false;
+  /* A failed fetch (network error, 404, a body that is not JSON) resolves
+     null: a rejection used to escape the style.load handler, warm() never ran
+     and the hero sat on the poster until the 45 s watchdog. */
+  const fetchJSON = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+  let mapData = null;   /* { world, terr } promises, started by startMap() */
 
   function buildMap() {
     /* The veil is unstrandable BY CONSTRUCTION: its own hard timer lifts it
@@ -2763,11 +2781,17 @@
       const under = (map.getStyle().layers.find(l => l.type === 'fill-extrusion') || {}).id;
 
       const withTimeout = (pr, ms) => Promise.race([pr, new Promise(res => setTimeout(() => res(null), ms))]);
-      /* A failed fetch (network error, 404, a body that is not JSON) resolves
-         null like a slow one does: a rejection used to escape this async
-         handler, warm() never ran and the hero sat on the poster until the
-         45 s watchdog. A missing data file costs its layer, not the map. */
-      const getJSON = (url, ms) => withTimeout(fetch(url).then(r => r.ok ? r.json() : null).catch(() => null), ms);
+      /* Both data files were requested in startMap(), alongside mapbox-gl.js
+         and the style, instead of one after the other in here (the serial
+         chain made the map go live at 13 s on slow 4G, 2026-11 audit). The
+         timeouts still count from style.load, as before. fetchJSON resolves
+         null on any failure, and so does a slow one here: a missing data file
+         costs its layer, not the map. */
+      const [world, terr] = await Promise.all([
+        withTimeout(mapData.world, 8000),
+        withTimeout(mapData.terr, 6000),
+      ]);
+      if (!map) return;   /* the watchdog gave the page back to the poster meanwhile */
       /* The world's conquest. Thousands of illustrative claims clustered on
          real cities (Europe densest — the dive corridor and the market), plus
          the app's own far-zoom answer lifted from TerritoryRenderer: a real
@@ -2775,8 +2799,6 @@
          a constant-size SPECKLE dot from z2, fading out as the fills become
          legible. The blobs themselves fade out by street level, where only
          the real, street-snapped Rome claims remain. */
-      const world = await getJSON('/assets/world-territory.geojson', 8000);
-      if (!map) return;   /* the watchdog gave the page back to the poster meanwhile */
       if (world) {
         const wc = ['match', ['get', 'c']]
           .concat(PALETTE.flatMap((c, i) => [i, c])).concat([PALETTE[0]]);
@@ -2800,8 +2822,6 @@
       /* claim outlines and pins are sized against a 1080px-tall view, like
          the film's opening frame, so the live map matches it at any height */
       const plateK = innerHeight / 1080;
-      const terr = await getJSON('/assets/territory-rome.geojson', 6000);
-      if (!map) return;
       /* conquest missing beats a stuck hero: the world layers and their
          speckle still draw, only the Rome claims and pins are skipped */
       const claims = terr ? terr.features : [];
@@ -2815,17 +2835,6 @@
           layout: { 'line-join': 'round', 'line-cap': 'round' } }, under);
       }
 
-      /* Only claims that CARRY a pin get one — the original owners the
-         finale frames. The city-fill claims are anonymous rivals: two
-         hundred repeating faces would read smaller, not bigger. */
-      const pinned = claims.filter(f => f.properties.pin);
-      await withTimeout(Promise.all(pinned.map(f => new Promise(res => {
-        map.loadImage('/assets/pins/pin-' + f.properties.owner + '.png', (e, img) => {
-          if (!e && img && map && !map.hasImage(f.properties.pin)) map.addImage(f.properties.pin, img, { pixelRatio: 3 });
-          res();
-        });
-      }))), 6000);
-      if (!map) return;
       /* the speckle — one dot per claim, constant screen size, z2-z10 */
       {
         const centroid = f => {
@@ -2850,6 +2859,24 @@
                      2, 0.85, 8, 0.85, 10, 0] } });
       }
 
+      /* Everything the opening view can show is in: warm it now. The pins
+         are transparent below z13.5, deep in the flight, so their 22 images
+         load after this instead of holding the map off the screen. The layer
+         is added once they are in, still last, so a symbol never asks for
+         an image that is not there yet. */
+      warm();
+
+      /* Only claims that CARRY a pin get one — the original owners the
+         finale frames. The city-fill claims are anonymous rivals: two
+         hundred repeating faces would read smaller, not bigger. */
+      const pinned = claims.filter(f => f.properties.pin);
+      await withTimeout(Promise.all(pinned.map(f => new Promise(res => {
+        map.loadImage('/assets/pins/pin-' + f.properties.owner + '.png', (e, img) => {
+          if (!e && img && map && !map.hasImage(f.properties.pin)) map.addImage(f.properties.pin, img, { pixelRatio: 3 });
+          res();
+        });
+      }))), 6000);
+      if (!map) return;
       map.addSource('pins', { type: 'geojson', data: {
         type: 'FeatureCollection',
         features: pinned.map(f => ({
@@ -2862,8 +2889,6 @@
                   'icon-size': ['interpolate', ['linear'], ['zoom'], 14, 0.62 * plateK, 17, 1.08 * plateK] },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 15, 1],
                  'icon-emissive-strength': 1.0 } });
-
-      warm();
     });
 
     let styleBegan = false;
@@ -2939,15 +2964,30 @@
     mapEl.classList.add('is-live');
     performance.mark('hero-map-live');
     dirty = true; schedule();
-    /* Once the opening view is idle, have GL fetch the landing view's tiles.
-       They never reach the render cache (measured 2026-11-10), but they do
-       reach the HTTP cache: on a 6 Mbps line the landing view settled 4 s
-       after arrival instead of 21 s (2026-11-12, 66 extra requests). */
-    map.once('idle', () => {
-      if (!map) return;
-      try { map.jumpTo(Object.assign({}, view(1), { preloadOnly: true })); } catch (e) {}
-    });
+    map.once('idle', () => { preloadReady = true; landingPreload(); });
   }
+
+  /* Have GL fetch the landing view's tiles once the opening view is idle AND
+     the visitor has shown intent (first scroll, wheel, touch, pointer press
+     or key). They never reach the render cache (measured 2026-11-10), but
+     they do reach the HTTP cache: on a 6 Mbps line the landing view settled
+     4 s after arrival instead of 21 s (2026-11-12, 66 extra requests). It
+     used to run on idle alone, which cost a phone about 11.7 MB of tiles
+     (2026-11 audit) on visits that never scroll; the landing view is a
+     460vh flight away, so starting at the first gesture keeps the benefit. */
+  let preloadReady = false, preloadWanted = false, preloaded = false;
+  function landingPreload() {
+    if (preloaded || !preloadReady || !preloadWanted || !map) return;
+    preloaded = true;
+    try { map.jumpTo(Object.assign({}, view(1), { preloadOnly: true })); } catch (e) {}
+  }
+  const INTENT = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
+  function onIntent() {
+    INTENT.forEach(ev => removeEventListener(ev, onIntent));
+    preloadWanted = true;
+    landingPreload();
+  }
+  INTENT.forEach(ev => addEventListener(ev, onIntent, { passive: true }));
 
   function toPoster() {
     root.classList.remove('poster-fit');
@@ -3155,6 +3195,11 @@
        then; onMotionChange arms a new one on the way back */
     if (started || reduced) return;
     started = true;
+    /* the map's own data, in parallel with the library and the style */
+    mapData = {
+      world: fetchJSON('/assets/world-territory.geojson'),
+      terr: fetchJSON('/assets/territory-rome.geojson'),
+    };
     loadMapbox().then(() => {
       if (!mapboxgl.supported || mapboxgl.supported()) buildMap(); else toPoster();
     }).catch(() => toPoster());
@@ -3208,12 +3253,32 @@
     els.forEach(el => el.classList.add('is-in'));
     return;
   }
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-    }
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-  els.forEach(el => io.observe(el));
+  /* Armed by the first sign of a person (see .rv-wait in the stylesheet).
+     Until then everything stays visible, so a crawler that never scrolls
+     reads the whole page. On arming, what is on screen right then is left
+     as it is (hiding it would flash); everything else waits off screen and
+     enters through the observer as it always has. */
+  const ARM = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let armed = false;
+  function arm() {
+    if (armed) return;
+    armed = true;
+    ARM.forEach(ev => removeEventListener(ev, arm));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    const vh = window.innerHeight;
+    els.forEach(el => {
+      if (el.classList.contains('is-in')) return;
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh && r.height > 0) { el.classList.add('is-in'); return; }
+      el.classList.add('rv-wait');
+      io.observe(el);
+    });
+  }
+  ARM.forEach(ev => addEventListener(ev, arm, { passive: true }));
 })();
 </script>
 

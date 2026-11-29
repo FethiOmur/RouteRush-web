@@ -62,6 +62,9 @@
   .wordmark a { color: #fff; text-decoration: none; }
   .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-4); margin-bottom: 14px; }
   .updated { font-size: 12px; color: var(--text-4); margin-top: 10px; }
+  .byline { font-size: 12px; color: var(--text-4); margin-top: 2px; }
+  .byline a { color: var(--text-3); text-decoration: none; }
+  .byline a:hover { color: var(--accent); }
   h1 { font-size: 15px; font-weight: 500; color: var(--text-3); margin-top: 10px; }
   h2 { font-size: 19px; font-weight: 620; margin: 46px 0 12px; letter-spacing: -.01em; }
   h3 { font-size: 16px; font-weight: 600; margin: 26px 0 6px; }
@@ -102,8 +105,19 @@
       "datePublished": "2026-11-25",
       "dateModified": "2026-11-25",
       "image": "https://routerushapp.com/assets/screens/territory-night.webp",
-      "author": { "@id": "https://routerushapp.com/#org" },
-      "publisher": { "@id": "https://routerushapp.com/#org" },
+      "author": {
+        "@type": "Person",
+        "@id": "https://routerushapp.com/#founder",
+        "name": "Fethi Omur",
+        "url": "https://routerushapp.com/press.html#founder"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://routerushapp.com/#org",
+        "name": "RouteRush",
+        "url": "https://routerushapp.com/",
+        "logo": "https://routerushapp.com/assets/routerush-appicon.png"
+      },
       "isPartOf": { "@id": "https://routerushapp.com/#site" },
       "about": { "@id": "https://routerushapp.com/#app" }
     },
@@ -151,6 +165,7 @@
   <div class="wordmark"><a href="/">RouteRush</a></div>
   <h1>What is territory running?</h1>
   <p class="updated">Updated 25 November 2026</p>
+  <p class="byline">Written by <a href="/press.html#founder">Fethi Omur</a></p>
 
   <p class="lead">RouteRush is an iOS app that turns running and cycling into territorial conquest — close a loop on a run and the streets inside it become your territory.</p>
   <p>Territory running is the idea behind it: the route you record is not only a line on a map, it is a claim on the ground that line encloses.</p>

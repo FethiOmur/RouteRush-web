@@ -62,6 +62,9 @@
   .wordmark a { color: #fff; text-decoration: none; }
   .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-4); margin-bottom: 14px; }
   .updated { font-size: 12px; color: var(--text-4); margin-top: 10px; }
+  .byline { font-size: 12px; color: var(--text-4); margin-top: 2px; }
+  .byline a { color: var(--text-3); text-decoration: none; }
+  .byline a:hover { color: var(--accent); }
   h1 { font-size: 15px; font-weight: 500; color: var(--text-3); margin-top: 10px; }
   h2 { font-size: 19px; font-weight: 620; margin: 46px 0 12px; letter-spacing: -.01em; }
   h3 { font-size: 16px; font-weight: 600; margin: 26px 0 6px; }
@@ -102,8 +105,19 @@
       "datePublished": "2026-11-25",
       "dateModified": "2026-11-25",
       "image": "https://routerushapp.com/assets/screens/territory-night.webp",
-      "author": { "@id": "https://routerushapp.com/#org" },
-      "publisher": { "@id": "https://routerushapp.com/#org" },
+      "author": {
+        "@type": "Person",
+        "@id": "https://routerushapp.com/#founder",
+        "name": "Fethi Omur",
+        "url": "https://routerushapp.com/press.html#founder"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://routerushapp.com/#org",
+        "name": "RouteRush",
+        "url": "https://routerushapp.com/",
+        "logo": "https://routerushapp.com/assets/routerush-appicon.png"
+      },
       "isPartOf": { "@id": "https://routerushapp.com/#site" },
       "about": { "@id": "https://routerushapp.com/#app" }
     },
@@ -151,6 +165,7 @@
   <div class="wordmark"><a href="/de/">RouteRush</a></div>
   <h1>Gebiete erobern beim Laufen: Was ist das?</h1>
   <p class="updated">Stand: 25. November 2026</p>
+  <p class="byline">Von <a href="/press.html#founder">Fethi Omur</a></p>
 
   <p class="lead">RouteRush ist eine iOS-App, die Laufen und Radfahren zur Gebietseroberung macht — lauf eine Runde, und die Straßen darin werden dein Gebiet.</p>
   <p>Genau das ist die Idee dahinter: Die Strecke, die du aufzeichnest, ist nicht nur eine Linie auf der Karte, sondern ein Anspruch auf das Gebiet, das diese Linie umschließt.</p>
@@ -172,13 +187,13 @@
   <p>Niemand zermürbt dein Gebiet. Es verblasst nicht mit der Zeit. Deine Karte verändern nur zwei Dinge: ein Rivale, der eine Runde über deinem Gebiet schließt, oder eine neue Runde von dir.</p>
 
   <h2>Der Atlas behält jede Runde, die du geschlossen hast</h2>
-  <p>Dein Gebiet ist das, was du heute hältst. Der Atlas ist das Archiv: Er behält jede Runde, die du je geschlossen hast, Teal für Läufe und Grün für Fahrten, auch Gebiete, die dir ein Rivale inzwischen genommen hat. Er steht in den Kartenmodi neben Heatmap, Gebiet und Routen.</p>
+  <p>Dein Gebiet ist das, was du heute hältst. Der Atlas ist das Archiv: Er behält jede Runde, die du je geschlossen hast, Türkis für Läufe und Grün für Fahrten, auch Gebiete, die dir ein Rivale inzwischen genommen hat. Er steht in den Kartenmodi neben Heatmap, Gebiet und Routen.</p>
 
   <h2>Läufe und Fahrten</h2>
   <p>Gebiete sind nicht nur etwas für Läufer. Eine Fahrt wird genau wie ein Lauf mit GPS aufgezeichnet, und eine Fahrt, die eine Runde schließt, erobert Gebiet auf dieselbe Weise. Im Atlas behalten beide ihre eigenen Farben, so siehst du, welches Gebiet du zu Fuß und welches mit dem Rad geholt hast.</p>
 
   <h2>Der Unterschied zu einem Lauf-Tracker</h2>
-  <p>Ein Lauf-Tracker zeichnet auf, wo du warst: Distanz, Pace und eine Linie auf der Karte. RouteRush zeichnet das alles auch auf, aber hier ist die Linie nur der Beleg, und das Gebiet ist die Wertung. Deine Distanz wird in Rush-Punkten gewertet, eine Laufserie vervielfacht diese Wertung, und Gebiet, das vor dem Lauf nicht dir gehörte, bringt noch etwas obendrauf. Die Rush-Punkte bestimmen dann deinen Platz in einer Wochenliga mit bis zu dreißig Läufern.</p>
+  <p>Ein Lauf-Tracker zeichnet auf, wo du warst: Distanz, Pace und eine Linie auf der Karte. RouteRush zeichnet das alles auch auf, aber hier ist die Linie nur Statistik — gewertet wird das Gebiet. Deine Distanz wird in Rush-Punkten gewertet, eine Laufserie vervielfacht diese Wertung, und Gebiet, das vor dem Lauf nicht dir gehörte, bringt noch etwas obendrauf. Die Rush-Punkte bestimmen dann deinen Platz in einer Wochenliga mit bis zu dreißig Läufern.</p>
   <p>RouteRush kann deine Workouts aus Apple Health lesen und abgeschlossene dorthin zurückschreiben – es passt also neben alles, was du schon nutzt.</p>
 
   <h2>Was du brauchst</h2>
