@@ -7,6 +7,7 @@
 //   /dir/  -> /dir/index.html
 //   /dir   -> 301 /dir/   when /dir/index.html exists
 //   /page  -> 301 /page.html  when that file exists (/index -> 301 /)
+//   /index.html, /dir/index.html -> 301 to the directory URL
 // Everything else gets the site's 404.html with a 404 status.
 //
 // Video is the one exception to "files never reach this code": static assets
@@ -71,6 +72,13 @@ export default {
       const res = await env.ASSETS.fetch(assetRequest(request, sameOrigin(p), conditional));
       return res.ok || res.status === 304 ? res : null;
     };
+
+    // One URL per home page: "/index.html" and "/tr/index.html" are files, so
+    // wrangler.site.jsonc routes them here first (run_worker_first) and they
+    // redirect to the directory URL the canonicals and the sitemap name.
+    if (path.endsWith("/index.html")) {
+      return Response.redirect(sameOrigin(path.slice(0, -10), url.search), 301);
+    }
 
     if (path.endsWith("/")) {
       const res = await tryAsset(path + "index.html", true);
