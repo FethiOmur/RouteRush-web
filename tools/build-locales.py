@@ -386,6 +386,8 @@ def rewrite_links(html, lang, page):
     the language switcher's current entry at itself."""
     # Assets are root-absolute so no per-depth arithmetic is needed.
     html = re.sub(r'(?<=["\'(])assets/', '/assets/', html)
+    # the second and later entries of srcset / imagesrcset lists
+    html = re.sub(r'(srcset="[^"]*")', lambda m: re.sub(r',\s*assets/', ', /assets/', m.group(1)), html)
     # A relative link to a translated page stays inside the locale (faq.html,
     # credits.html — translated around a licence notice that stays English —
     # territory-running.html, and whatever joins PAGES next).
@@ -421,11 +423,10 @@ def rewrite_links(html, lang, page):
     return html
 
 
-def build(lang, page):
+def build(lang, page, src):
     """The generated page as a string. Nothing is read from or written to the
     locale directories here: main() builds every page first and writes only if
     all of them succeeded."""
-    src = (ROOT / page).read_text(encoding="utf-8")
     locale_file = I18N / f"{lang}.json"
     if not locale_file.exists():
         fail(f"missing {locale_file.relative_to(ROOT)}")
@@ -451,7 +452,7 @@ def render_sitemap(check, generated):
     costs nothing. Generated rather than hand-kept for the same reason the
     pages are: adding a locale should not be an invitation to forget a file.
 
-    `generated` maps each locale page's path to the text about to be written,
+    `generated` maps each built page's path to the text about to be written,
     so lastmod hashes what the build produced rather than what is on disk.
     Returns (xml, manifest, dirty); the caller writes.
     """
@@ -538,16 +539,38 @@ def unexpected_html():
             if p.relative_to(ROOT / lang).as_posix() not in PAGES]
 
 
+def stamped_sources(check):
+    """The English pages by name, with `?v=<hash of the file>` on their own
+    script URLs. The caller writes the ones that changed.
+
+    /assets/* is cached for a day (see _headers), so without it a returning
+    visitor gets the new page with yesterday's script. That happened to the
+    owner on 22 December 2026: the pinned section scrolled for four screens and
+    never left its first scene.
+    """
+    def tag(m):
+        digest = hashlib.sha256((ROOT / m[1]).read_bytes()).hexdigest()[:8]
+        return f'src="{m[1]}?v={digest}"'
+    pages = {}
+    for page in PAGES:
+        old = (ROOT / page).read_text(encoding="utf-8")
+        pages[page] = re.sub(r'src="(assets/[\w-]+\.js)(?:\?v=\w*)?"', tag, old)
+        if check and pages[page] != old:
+            fail(f"{page}: a script changed and its ?v= stamp did not — run the build")
+    return pages
+
+
 def main():
     check = "--check" in sys.argv
 
     # Build everything in memory first: an error in any locale must leave every
     # file on disk exactly as it was, not half-regenerated.
+    sources = stamped_sources(check)
     generated = {}
     for lang in LOCALES:
         for page in PAGES:
-            generated[f"{lang}/{page}"] = build(lang, page)
-    xml, manifest, dirty = render_sitemap(check, generated)
+            generated[f"{lang}/{page}"] = build(lang, page, sources[page])
+    xml, manifest, dirty = render_sitemap(check, {**generated, **sources})
 
     extra = unexpected_html()
     if check:
@@ -572,6 +595,8 @@ def main():
         print(f"build-locales: warning: {p.relative_to(ROOT)} is not generated "
               f"and is not removed here; delete it", file=sys.stderr)
     files = [(ROOT / rel, html) for rel, html in generated.items()]
+    files += [(ROOT / page, html) for page, html in sources.items()
+              if (ROOT / page).read_text(encoding="utf-8") != html]
     files.append((ROOT / "sitemap.xml", xml))
     if dirty:
         files.append((LASTMOD_FILE, json.dumps(manifest, indent=2, sort_keys=True) + "\n"))

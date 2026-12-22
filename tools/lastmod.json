@@ -12,76 +12,76 @@
     "sha256": "55a06468edb31664ef600cfcabf8635d7f6f9f19be2b043bd4a14015375b16a9"
   },
   "de/faq.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "70281c86cf6a2e550e737ccfcf3462a4515f843e135318d038e1d093b64bb9d6"
+    "lastmod": "2026-12-22",
+    "sha256": "253b3aed15a75e45086eab0ab2c9d455ded5e16db3df0a5499097d474c714cd9"
   },
   "de/index.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "3e316f98ca9b22a7c1cbca90a54be52231948df72988a1012af7b7268147d471"
+    "lastmod": "2026-12-22",
+    "sha256": "2af0d5d9a33eca0f3835e39e35ddbb9c0d659390d29861d558e75f1a842a99eb"
   },
   "de/territory-running.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "7c243203e4b4b82b8f392e1809509dc39d01e303a28ce00d7e437ed581376f8a"
+    "lastmod": "2026-12-22",
+    "sha256": "539de8bcdc5213bee658900fbca1ebe4462c5b20d99f5b4b46106c55599c8342"
   },
   "es/credits.html": {
     "lastmod": "2026-11-25",
     "sha256": "e29c137d362f47ce02f811269dd1cf5e463d2433286bf24b0d96ab87eb427d7e"
   },
   "es/faq.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "8260a0a6da879a9ef87f00fb77436b5cff9cf235656701cb5ba43fc410de1fa3"
+    "lastmod": "2026-12-22",
+    "sha256": "06ab3488f089cdf4103790d8a8389ade8fa29780c90802404483f53486e124e8"
   },
   "es/index.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "cf077d7f7a9f3b5331fcca5e7c9143519c3ca599521f528e48317b378a5f2824"
+    "lastmod": "2026-12-22",
+    "sha256": "54cd87664c64cd45f28a6e2fedafa61a17f4a67371f0f9cf280501356144105c"
   },
   "es/territory-running.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "2ab11c8089b5c3d0be207b9bc5b238f1142512fe9f0b29e7518cca6afebca244"
+    "lastmod": "2026-12-22",
+    "sha256": "6fc5e7065e312b7271c3903ca91324beb6978291beff5be08a789be0d4e0b181"
   },
   "faq.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "83dbfb4c3ff3a59beab2891bffbecd4888ae58c8f65c01601f97bebc3ca66c0f"
+    "lastmod": "2026-12-22",
+    "sha256": "7cc5e59067e3e6f57f981fd2dac4ccda6cb9b4ad624f8e2eb6125e5a21eba7cb"
   },
   "fr/credits.html": {
     "lastmod": "2026-11-25",
     "sha256": "fb4c3ae70e5a359ee1454dccd98c0ac3059d72f002684ce128fa7d6b61d2576a"
   },
   "fr/faq.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "9b851dd05af05f82a61ce6d61b2b89586f57655049d315b791aa4d7073b6a9b0"
+    "lastmod": "2026-12-22",
+    "sha256": "0ec84a502a2e5bdc4f52e396de7a87b50549ea7deeb1784ee803a5d0fbb3bb94"
   },
   "fr/index.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "8cb8298288c47165c7d1adc2d704f5d70a212e63618d3c395cb62edd12ee8e89"
+    "lastmod": "2026-12-22",
+    "sha256": "abc57f2862cc0e631c3a444766bae4b49e5ac36e8af4fedfeaf416e06d3a1b8f"
   },
   "fr/territory-running.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "57e6028b8deb03c4d402d69e73ad1996ecf65f6fa6e4e14a2535ee72daa95ab0"
+    "lastmod": "2026-12-22",
+    "sha256": "b5353b73b0c2f33a1fb436f240fd3e699435f811656820f5019b2fb4b548f071"
   },
   "index.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "b310a006aea52bbbc476be41d73df4294deb1de5ca74c28c572a6ad3cd6e7d5a"
+    "lastmod": "2026-12-22",
+    "sha256": "36de705a96c7e880837615a14a29c2ac9c60e7989e6da90805721e20786c3b47"
   },
   "it/credits.html": {
     "lastmod": "2026-11-25",
     "sha256": "0bd36a20ac00f3c495307e358d6cf05143e34455f8e14a5787665fd07389575f"
   },
   "it/faq.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "b5b18b5d16e7c9ab69188eb94adb126c0457b5d669ac318c57f654fd38d5663a"
+    "lastmod": "2026-12-22",
+    "sha256": "e2540e4719a2793217315f7b6db171b3441d7b91935b50323de5ebbd44f8821c"
   },
   "it/index.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "dc9bdfa46629e6168d6a410e2732531d40aff2df61d7edbe826038eb36e19f77"
+    "lastmod": "2026-12-22",
+    "sha256": "90770776bf2fd4c391df48d575cc325c680dab00792fa748eb5561b346c9da92"
   },
   "it/territory-running.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "571329f837be569be19a12a84937fecf4c5ce7af05dfa7db630e55154e39ed77"
+    "lastmod": "2026-12-22",
+    "sha256": "7bcc36774122edea3bf7ef9fe80e70c0072f58f915f3528b5c3bcbfba4c7c775"
   },
   "press.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "8bab65bc8938d61d2dd1830da25b03254e77d6935e571b6567b8c552e6699c7d"
+    "lastmod": "2026-12-22",
+    "sha256": "f6559f5317b41c7246337fa1a4ca7870d48f8d14923aae2d0986c88999b67970"
   },
   "privacy.html": {
     "lastmod": "2026-11-29",
@@ -100,15 +100,15 @@
     "sha256": "d26dba6ca2177838ff2aa6caa4931f5253edcd601c4392b511dcc89c90cc0b4a"
   },
   "tr/faq.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "dd0f1d293ed5edbf36cd2911d9984803c233a7067e6f9114477db3666d4106ad"
+    "lastmod": "2026-12-22",
+    "sha256": "e213e752bed83b168fd2a904295f286744d1b092dd786d1e1a948c92a069b894"
   },
   "tr/index.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "ecb0c668627311c31a1a7b49b56efe39da53da4c5a04e22bcd171626f1f98f1c"
+    "lastmod": "2026-12-22",
+    "sha256": "90503e58e680d37055a640c292d3c779d3bf4883d770fc004752fc3174305b0f"
   },
   "tr/territory-running.html": {
-    "lastmod": "2026-11-29",
-    "sha256": "95b24155e86328fa067103e7fad2e98d4472daff4a05f1353b813082c4845a7b"
+    "lastmod": "2026-12-22",
+    "sha256": "64f090dc5953ed11963107000bbd191f27e9ad4dae32f7fc50667c059358b046"
   }
 }

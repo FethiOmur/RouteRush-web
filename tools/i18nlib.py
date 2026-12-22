@@ -70,6 +70,19 @@ KEEP = {
     "&times;",                       # the language hint's dismiss glyph
     "Torino Runners", "Po River Pace", "Mole Milers", "San Salvario SC",
     "Valentino AC", "M. Kaya · km",
+    # The receipt's masthead, the league wall's example runners.
+    "ROUTERUSH",
+    "Ines Duarte", "Theo Laurent", "Yuki Mori", "Adam Novak",
+    "Lucia Ferri", "Jonas Beck", "Priya Shah", "Omar Haddad",
+    "Clara Weiss", "Diego Ramos", "Freya Lund", "Noah Klein",
+    "Elif Kaya", "Marta Gil", "Luca Greco", "Hanna Berg",
+    "Samir Aziz", "Zoe Martin", "Ivan Petrov", "Nora Byrne",
+    "Tom Fischer", "Aiko Sato", "Ben Carter", "Sara Costa",
+    "Emre Aydin", "Julie Blanc", "Mark Olsen", "Lea Roth",
+    "Paul Meyer",
+    # The features stage: sample runner, sample events, bare units.
+    "Giulia Conti", "Sunrise 10K", "Canal Morning Run", "Easy Hills Ride", "Milano", "Monza",
+    "GPS", "KCAL", "/KM", "KM", "kg", "km • 24:03",
     "English", "Türkçe", "Italiano", "Deutsch", "Español", "Français",
 }
 
@@ -79,7 +92,6 @@ SKIP_RE = re.compile(
     r"|[A-Z]\.\s?\w+"                     # demo names: M. Kaya
     r"|@\w+"                              # demo handles
     r"|\d[\d\s.,:·]*\s*(km|km²|m|bpm|/km)?\s*↑?"
-    r"|Silver\s+[IVX]+"                   # tier label, same token everywhere
     r")$"
 )
 
@@ -87,7 +99,7 @@ SKIP_RE = re.compile(
 # split across markup — translating the pieces separately would force the
 # translator to reproduce English word order.
 ATOMIC = [
-    '<h1 class="hero-h1 display" id="hero-title">Running is how <br>you take <em>ground.</em></h1>',
+    '<h1 class="g-h1" id="hero-title">Running is how <br>you take ground.</h1>',
 ]
 
 

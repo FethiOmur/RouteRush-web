@@ -9,6 +9,17 @@
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Other sites cannot embed the page's pictures and clips. The social card, the
+# icons and assets/screens (the press kit offers those) stay open on purpose.
+/assets/play/*
+  Cross-Origin-Resource-Policy: same-site
+/assets/pins/*
+  Cross-Origin-Resource-Policy: same-site
+/assets/hero/*
+  Cross-Origin-Resource-Policy: same-site
+/assets/more/*
+  Cross-Origin-Resource-Policy: same-site
+
 # The vendor files carry their version in the name and never change.
 # "!" drops the rule above; matching rules would otherwise be joined.
 /assets/vendor/*

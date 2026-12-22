@@ -14,31 +14,61 @@ Pages) only redirect here, so links from old app builds keep working.
 ## Structure
 
 ```
-index.html            self-contained page — inline CSS and JS, no build step
+index.html            the page: inline CSS and small scripts
+assets/run.js         shared state of the home page: the visitor's run, and the
+                      drawing of the city and of a cut-out piece of it (window.RR)
+assets/home.js        first section (flight from the globe to Rome, playable
+                      map) and the Live Activity phones
+assets/rooms.js       the sections between the map and the questions, the ending
+assets/more.js        "Everything else": one white shape, one pinned stage,
+                      seven scenes (2 to 8); scene 8 is a second live map
+                      with the app's Map Modes card (see below)
+assets/play/          map data (rome-streets.json, OpenStreetMap), character clips,
+                      badges, wallpapers
 assets/               logo, app icon
 assets/fonts/         Splash-Subset.ttf — the brand face, subset (see below)
-assets/hero/          two posters only: the hero is a LIVE Mapbox GL map now.
-                      poster-start paints before the map, poster-final IS the
-                      hero under reduced motion / save-data / no WebGL /
-                      software GL / ?nomap=1 (the golden harness runs this
-                      mode)
-assets/vendor/        mapbox-gl 3.18.0, vendored — loaded on demand, only for the live map
+assets/hero/          poster-start.webp is the first frame until the globe is up,
+                      poster-final-rome.webp the landing while the map is away,
+                      piece.webp the first frame without a live map (exported
+                      from RR.piece)
+assets/more/          pictures of the scenes; mode-*.webp are the four Map Modes
+                      cards and satellite.webp the still of scene 8, all taken
+                      from its own map; turin-modes.geojson is what it draws
+assets/vendor/        mapbox-gl 3.18.0, vendored — loaded on demand, only for the live maps
 assets/pins/          the 22 territory owner pins (ring+glow baked in)
-assets/territory-rome.geojson  street-snapped conquest loops around the
-                      landing point, the Colosseum (422 claims; generator in
-                      _agent-scratch/lab/rome-film/build-rome-territory.py).
-assets/rome-film-v5.mp4  the map-to-reality film, silent, 16:9 (1080p, 18 s, 13.9 MB)
+assets/territory-rome.geojson, world-territory.geojson
+                      the claims on the flight's map (Rome, and the world's dots)
+assets/rome-film-v5.mp4  the Rome film, offered on press.html, 16:9 (1080p, 18 s, 13.9 MB)
 assets/rome-film-v5-portrait.mp4  the same film, 9:16 (1080x1920, 7.8 MB)
 assets/screens/       app screenshots used in the product sections
 ```
 
-There is no build pipeline. Since the live-map hero (owner call, 2026-08-11)
-the page talks to **api.mapbox.com** at runtime — tiles, glyphs, sprites — and
-sends Mapbox's billing pings to events.mapbox.com. One billable "map load" per
-visit; 50k/month are free, then $5/1k. Everything else is local, and the
-`?nomap=1` mode renders fully offline (poster hero). `?map=force` skips only
-the software-GL check (below), so the live map can be exercised in headless
-browsers, which render with SwiftShader and otherwise get the poster hero.
+There is no build pipeline for the English pages. The home page talks to
+**api.mapbox.com** at runtime: one billable "map load" for the flight at the top,
+one more for a visitor who gets as far as the satellite scene in `assets/more.js`
+(50k/month are free, then $5/1k). On a phone the first map is put away before the
+second one is built, and built again on the way back up (one more load).
+Everything else is local. `?nomap=1`, save-data, missing WebGL and
+software GL (renderer string, what headless crawlers use) get the page's own drawn
+city and a still picture instead, and so does a visitor whose map fails to load. Reduced motion skips the flight but keeps the map of
+scene 8, without its camera moves. `?map=force` skips only the software-GL check. The embedded token is a
+web-only pk token, URL-restricted to routerushapp.com (+ localhost:8899) in the
+Mapbox console. Never embed the app's token here.
+
+### The Map Modes card (scene 8 of `assets/more.js`)
+
+It copies the app's `MapModesPopupView` (1.5.0): four modes, one at a time, a
+second tap clears; four styles; the switches each style has. "Current" is the
+app's own style, which is Mapbox Standard in its `dusk` light, so Day, Night and
+Current are one style and only Satellite is another. Changing style is not a new
+map load. Labels are the app's own translations: when they change there, change
+`i18n/*.json` here.
+
+`turin-modes.geojson` is invented activity on real Turin streets (OpenStreetMap,
+credited on the map). Property `k` says what a feature is: `heat` (with `d`, how
+often a street was run), `week` (the 7-day view), `route`, `terr` (with `c`, the
+app's colour number, and `pin`, a face from `assets/pins/`) and `atlas`; `n` is the
+distance from the bridge, 0 to 1, which orders the reveal.
 
 ### The brand font is subset — regenerate it if you set new text in it
 
@@ -62,21 +92,12 @@ what keeps `h.fina`, `e.ss01` and the `o_o` ligature in the subset. Keep the
 hinting tables (`fpgm`/`prep`/`cvt`) — dropping them is smaller but changes
 rasterisation.
 
-### Proving a change is pixel-neutral
+### Script URLs carry a stamp
 
-`_agent-scratch/perf/golden.mjs` captures 31 deterministic renders across two
-viewports; `diff.py` compares two sets and fails on a single differing pixel.
-Time-driven things (the topo shader, the rolling start control, reveal
-transitions) are frozen before each shot — without that the harness diffs
-against itself by millions of pixels.
-
-```bash
-python3 -m http.server 8899           # in the project root
-node _agent-scratch/perf/golden.mjs before
-# ...make the change...
-node _agent-scratch/perf/golden.mjs after
-python3 _agent-scratch/perf/diff.py before after
-```
+`/assets/*` is cached for a day, so `build-locales.py` writes `?v=<content hash>`
+onto the page's own `<script src>` in `index.html`, and `--check` fails when it is
+stale. Run the build after every script edit. Pictures and clips have no stamp:
+give a changed one a new name.
 
 ## Hosting
 
@@ -91,7 +112,7 @@ a 526).
   `/faq.html` stays `/faq.html` (sitemap, canonicals and hreflang depend on it).
 - `workers/site.js` only runs when no file matches: it serves `dir/index.html`
   for directory URLs, redirects `/tr` to `/tr/`, `/faq` to `/faq.html` and
-  `/index` to `/`, and returns `404.html` with a 404. It also answers Range requests for `*.mp4` with 206, because static
+  `/index` to `/`, and returns `404.html` with a 404. It also answers Range requests for `*.mp4` and `*.mov` with 206, because static
   assets ignore Range and Safari will not play video without it.
 - `_headers` sets caching: `/assets/*` one day (stale-while-revalidate a
   week), `/assets/vendor/*` a year immutable, HTML the default `max-age=0`.
@@ -119,55 +140,38 @@ Then visit <http://localhost:8899>.
 
 ## Notes for future edits
 
-- **The hero is a live Mapbox GL map flown by scroll.** Native scroll position
-  is the only source of truth; one normalized progress value drives the camera
-  (`cam(warp(p))` — the ARC pacing table; its dive rows were rebuilt on
-  2026-11-12 for even travel, generator in `_agent-scratch/fix-2026-11-12/p3/arcgen.mjs`) and the copy stops. The playhead
-  *glides* toward the scroll position (`sequence.glideTauMs`) so a fast flick
-  eases instead of teleporting. The loading veil is decided before first paint by the
-  head script (`window.__hero`): it covers the first frame, lifts on the
-  opening view's `idle` or at a hard 2.5 s cap counted from navigation start
-  (`VEIL_CAP_MS`), and can never strand the page. A map that is ready under
-  the opaque veil appears without a fade; a late map fades in over the
-  poster, which `fitPoster()` scales so its globe matches the live one (on
-  slow 4G that can take 25 s or more; only a chain still not live after 45 s
-  is abandoned for the poster). A visit that lands below the hero (`/#leagues`)
-  gets no veil and builds the map only when the hero nears the viewport. The
-  copy column leaves at the end of the flight by a hysteresis class and
-  becomes inert; never fade `.stage-copy` or `.hero-cta` by opacity, or the
-  glass buttons lose their backdrop and pop dark. Map padding frames the
-  subject beside the copy (left on desktop, top on phones) and is 0 at p=0
-  and p=1. Deeper tiles load on demand, except the landing view: once the opening
-  view is idle and the visitor has made a first scroll, touch, pointer or key
-  gesture, `jumpTo({ preloadOnly: true })` fetches its tiles into the
-  HTTP cache (on a 6 Mbps line the landing settled 4 s after arrival instead
-  of 21 s; the render cache gains nothing, so scrolling back up can still
-  show unloaded areas briefly).
-  Reduced motion, save-data, missing WebGL,
-  software GL (renderer string contains SwiftShader / llvmpipe / Software /
-  Microsoft Basic Render, read via `WEBGL_debug_renderer_info` — never the user
-  agent; this is what headless crawlers render with) and `?nomap=1` all get the
-  poster hero with the same copy and never construct a Mapbox map. The poster
-  hero is 200vh, not the flight's 460vh, with its copy stops at 0 / .3 / .6. `?map=force`
-  overrides only the software-GL check. The embedded token is
-  a web-only pk token, URL-restricted to routerushapp.com (+ localhost:8899
-  for local runs) in the Mapbox console — useless anywhere else. Never embed
-  the app's token here: it cannot be URL-restricted without breaking the app.
-- **The film plays once over the landing view.** When the flight settles at
-  its end on a screen with a live map (16:9 cut at aspect >= 1.2, 9:16 cut
-  at <= 0.8, nothing in between), `#hero-film` dissolves in
-  over the map, plays muted and dissolves out. Its first and last frames are
-  a capture of the landing view itself (1920x1080 for the 16:9 cut, 1080x1920
-  for the 9:16 one; both follow the same height rule), which is why the final
-  zoom carries `log2(innerHeight / 1080)` and the claim outlines and pins are
-  scaled by `innerHeight / 1080`. **If the landing view changes (camera,
-  claims, pins, map style), recapture that frame and regenerate the film's
-  opening and closing clips**, or the join shows. The 9:16 running shots were made by square-cropping the 16:9 clips and
-  expanding them with Higgsfield's reframe, which redraws the frame: check
-  Boldi's outfit in anything it adds. Poster visitors get no film and never
-  download it;
-  the file is requested once the dive passes p 0.45. `poster-final-rome.webp`
-  is the same landing view for poster mode.
+- **The page has one run.** `RR.run` is Boldi's loop until the visitor closes one
+  on the map; then every section below uses theirs (coach, receipt, league,
+  ending), also after a reload (sessionStorage). `[data-rr]` nodes are filled from
+  it, `.if-b` / `.if-y` hold copy that depends on whose loop it is, and
+  `<use href="#rr-loop">` is always its outline. Points follow the app
+  (`RPService.swift`): 1 per 100 m, and 1 per 5,000 square metres of new ground up
+  to 100. If the app's rule changes, change `make()` in `run.js`.
+- **Phones stand in one section only** (Live Activity). The owner found phone after
+  phone, and a page of 23 screens, tiring (22 December 2026): new features go into
+  an existing scene before they get a section of their own. The pinned scroll of
+  "Everything else" stays long on purpose: he turned down both a tabbed and a
+  shortened version of it the same day.
+- **The first section has two forms.** `html.has-flight` (head script: motion
+  allowed, a real GPU, no save-data, window at least 560 px high) is the live map:
+  260svh of scroll fly it (`F.LONG`), the rest holds the landing, and `FLIGHT` in `home.js`
+  owns the camera until the visitor plays. Everything the visitor adds is Mapbox
+  layers (`me-*`, `run-*`, `pulse`); 3D Replay is a chase camera over the last run
+  (`replay()`). Otherwise `GROUND` draws the city itself.
+  Both share the drawing, the counting and the words.
+- **The globe still must lie under the live globe.** `__hero.zoom`, `shift` and
+  `fit` in the head script place it; `cam()` and `view()` read the same functions.
+- **Without the live map the first frame is a picture too.** `.g-piece` in the
+  stylesheet and `size()` in `home.js` must place it identically, or it jumps when
+  the canvas takes over. If
+  the drawing in `RR.piece` changes, export `piece.webp`, `piece-900.webp` and
+  `play/piece-end.webp` again (k = 1, tilt .56, dpr 2 for the first two).
+- **`rome-streets.json` is turned by -24 degrees when it loads** (`RR.city`), so
+  coordinates on screen are not the ones in the file.
+- **Text never lives in the scripts.** The locale build translates HTML only, so
+  every line a script writes comes from `#scene-text`.
+- **Without script** every section is a finished still with all its copy; with
+  reduced motion too. Windows lower than 560 px get the first section unpinned.
 - **Never set `overflow-x: hidden` on `html`.** It makes `<html>` the scroll
   container and silently breaks the hero's sticky pinning.
 - **Glass surfaces** follow the project's own web Liquid Glass system: a tinted

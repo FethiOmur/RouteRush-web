@@ -12,7 +12,7 @@
 //
 // Video is the one exception to "files never reach this code": static assets
 // answer a Range request with the whole file and a 200, and Safari will not
-// play an <video> without 206 responses. wrangler.site.jsonc routes *.mp4
+// play an <video> without 206 responses. wrangler.site.jsonc routes *.mp4 and *.mov
 // here first (run_worker_first) so serveRange can answer with 206.
 
 // Only these request headers are forwarded to env.ASSETS.fetch. The incoming
@@ -63,7 +63,7 @@ export default {
       return u;
     };
 
-    if (path.endsWith(".mp4")) return serveRange(request, env, sameOrigin(path));
+    if (/\.(mp4|mov)$/.test(path)) return serveRange(request, env, sameOrigin(path));
 
     // A 304 is a hit: the asset exists and the client's copy is current.
     // `conditional` is true only for the lookup whose response is returned to
