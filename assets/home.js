@@ -413,19 +413,12 @@
     }
     function sinkDown(o) { RR.tween(400, function (u) { o.up = 1 - u; if (u === 1) o.s = null; kick(); }); }
     function block(ps) { var s = RR.piece(D, ps, { k: Math.min(1.25, q), t: TILT, depth: 34, dpr: 1 }); s.depth = 34; return s; }
-    /* the new outline leaves the map and takes its place in the bar */
-    function fly(ps) {
-      var to = $('.nav-lap'); if (!to || reduced.matches || !to.animate || X && !X.map) return; var t = to.getBoundingClientRect(), b = RR.box([].concat.apply([], ps)), r = stage.getBoundingClientRect(), k = X ? 0 : Math.max(b.w, b.h) * V.s / 92, x = X ? 0 : sx(b.x + b.w / 2) + r.left, y = X ? 0 : sy(b.y + b.h / 2, 34) + r.top;
-      if (X) { var m = X.map.project(D.geo(b.x + b.w / 2, b.y + b.h / 2)), e = X.map.project(D.geo(b.x + b.w, b.y + b.h / 2)); k = Math.max(.6, Math.hypot(e.x - m.x, e.y - m.y) * 2 / 92); x = m.x + r.left; y = m.y + r.top; }
-      var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('class', 'g-fly'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<use href="#rr-loop"/>'; document.body.appendChild(s); to.style.opacity = 0;
-      s.animate([{ transform: 'translate(' + (x - 50 * k) + 'px,' + (y - 50 * k * TILT) + 'px) scale(' + k + ',' + k * TILT + ')', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(' + t.left + 'px,' + t.top + 'px) scale(' + t.width / 100 + ')', opacity: 1 }], { duration: 900, delay: 420, easing: 'cubic-bezier(.5,0,.12,1)', fill: 'both' }).onfinish = function () { s.remove(); to.style.opacity = ''; to.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' }); };
-    }
     function show(m, m2, t) { $('[data-v="km"]', res).textContent = num(m / 1000, 1) + ' km'; $('[data-v="a"]', res).textContent = num(m2 / 1e6, 2) + ' km²'; var e = $('[data-v="t"]', res); e.textContent = T('res-taken', { t: num(t, 2) }); e.hidden = t < .005; }
     /* A loop that is still filling when something else starts is finished at once. */
     function stop() { token++; if (mode === 'fly') landed3d(); down = false; if (flood) land(); live = null; path = []; edges = []; mode = 'idle'; }
     function land() {
       var f = flood; flood = null; live = null; mode = 'idle'; claims.push(f.c); if (claims.length > 6) claims.shift(); arm(false); sec.classList.add('has-claim');
-      rising = true; RR.tween(X ? 1100 : 700, function (u) { f.c.up = easeOut(u); kick(); }, function () { rising = false; kick(); }); if (RR.set('you', f.l, f.c.ps, f.m, f.m2)) fly(f.c.ps);
+      rising = true; RR.tween(X ? 1100 : 700, function (u) { f.c.up = easeOut(u); kick(); }, function () { rising = false; kick(); }); RR.set('you', f.l, f.c.ps, f.m, f.m2);
     }
     function mineOnly() { if (claims[0] && claims[0].demo) claims.shift(); }
     function giveUp(key) { stop(); if (armed) arm(true); if (!claims.length) wipe(); speak(key); kick(); }
@@ -445,19 +438,21 @@
     /* drawing: the line keeps to the streets and always finds its way home */
     var down = false, finger = null, idle = 0;
     function spot(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    /* a tall screen shows more city than the page has streets for: out there the closest street answers */
+    function corner(e, near) { var s = spot(e), w = world(s[0], s[1]), n = nearest(w, near); return n == null && nearest(w, 170) == null ? nearest(w, 1500) : n; }
     function onPiece(e) { var s = spot(e), w = world(s[0], s[1] + HIGH * V.s * LF); return p < .1 && RR.boldi.polys.some(function (l) { return RR.inside(w[0], w[1], l); }); }
     cv.addEventListener('pointerdown', function (e) {
       if (!lit || !tall.matches || e.button > 0 || down || !e.isPrimary) return;
       if (X ? !was : p < .3) { if (!X && onPiece(e)) { pressed = true; sink.k = RR.LEAD[0]; sink.c = RR.LEAD[1]; sink.to = 1; sec.classList.add('is-down'); kick(); } return; }
       if (mode === 'fly') { stop(); moveCam(fit(lastRun()), 1100); return; }
-      if (!was || X && !X.live || !armed && e.pointerType !== 'mouse') return; var s = spot(e), n = nearest(world(s[0], s[1]), 170); if (n == null) return;
+      if (!was || X && !X.live || !armed && e.pointerType !== 'mouse') return; var n = corner(e, 170); if (n == null) return;
       stop(); mineOnly(); touched = true; down = true; finger = e.pointerId; clearTimeout(idle); cv.setPointerCapture(e.pointerId); mode = 'draw'; path = [n]; edges = []; live = D.pos[n].concat(D.pos[n]); speak.last = null; speak('go'); kick(); e.preventDefault();
     });
     function release() { if (!pressed) return; pressed = false; sink.k = RR.THROW[0]; sink.c = RR.THROW[1]; setTimeout(function () { sink.to = 0; kick(); }, sink.x < .6 ? 130 : 0); sec.classList.remove('is-down'); }
     addEventListener('pointerup', release); addEventListener('pointercancel', release);
     if (!coarse) stage.addEventListener('pointermove', function (e) { if (X || !lit || p > .62 || reduced.matches) return; mx.to = e.clientX / vw - .5; my.to = e.clientY / vh - .5; var o = onPiece(e); if (o !== over) { over = o; sec.classList.toggle('is-over', o); } });
     cv.addEventListener('pointermove', function (e) {
-      if (!down || e.pointerId !== finger || !path.length) return; var s0 = spot(e), w = world(s0[0], s0[1]), n = nearest(w, 85); if (n == null) return; var last = path[path.length - 1]; if (n === last) return;
+      if (!down || e.pointerId !== finger || !path.length) return; var n = corner(e, 85); if (n == null) return; var last = path[path.length - 1]; if (n === last) return;
       var j = path.lastIndexOf(n);
       if (j > 0 && path.length - j < 9 && !round(n, edges.slice(j))) { path.length = j + 1; edges.length = j; }
       else {
@@ -518,6 +513,7 @@
     }
     function aloft(dt, now) {
       if (mode === 'fly' && (p < .95 || !X.live)) stop();
+      if (!seat && was && mode === 'idle' && p === want && p > .97 && X.live && X.map && claims.length && !claims[0].demo) moveCam(fit(lastRun()), 1000);   /* back at one's own loop: all of it */
       if (seat) { own.to = p > .97 ? 1 : 0; if (own.to === 0 && own.x === 0) seat = null; } var moving = RR.step(own, dt), c;
       /* at rest at the top the globe turns, for a minute */
       if (X.live && p < .02 && now - still0 < 60000) spin += dt * 2.4; var turning = X.live && p < .02 && now - still0 < 60000;
@@ -598,7 +594,10 @@
     var heard = false;
     function listen() {
       if (heard) return; heard = true;
-      addEventListener('resize', function () { if (tall.matches) { size(); scroll(); } }); addEventListener('scroll', function () { if (tall.matches) scroll(); }, { passive: true });
+      addEventListener('resize', function () {
+        if (!tall.matches) return; var w = vw, h = vh; size(); scroll();
+        if (X && X.map && seat && mode === 'idle' && (w !== vw || h !== vh)) { X.map.resize(); seat = claims[0] && !claims[0].demo ? fit(lastRun()) : pose(); }
+      }); addEventListener('scroll', function () { if (tall.matches) scroll(); }, { passive: true });
       RR.seen(sec, function () { if (tall.matches) kick.sleep(false); }, function () { kick.sleep(true); }, .001);
     }
     function ready() {

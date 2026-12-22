@@ -284,12 +284,4 @@
     if (kept && kept.length === 5 && kept[0] === 'you' && kept[1].length > 7 && kept[2].length && kept[2].every(function (p) { return p.length > 7 && p.every(isFinite); }) && kept[3] >= RR.LEAST && kept[4] > 0) RR.set.apply(RR, kept);
   } catch (e) {}
   write();
-  /* The lap in the bar: the loop, and a runner whose place on it is the
-     reader's place on the page. */
-  var lap = $('.nav-lap'), dot = lap && $('circle', lap), path = $('#rr-loop path');
-  if (dot && path.getPointAtLength) {
-    var L = 0, busy = false, move = function () { busy = false; var max = root.scrollHeight - innerHeight, p = path.getPointAtLength(L * (RR.reduced.matches ? 0 : RR.clamp(scrollY / (max || 1), 0, 1))); dot.setAttribute('cx', p.x.toFixed(1)); dot.setAttribute('cy', p.y.toFixed(1)); };
-    var fresh = function () { L = path.getTotalLength(); move(); }; fresh(); RR.on(fresh);
-    addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(move); } }, { passive: true });
-  }
 })();

@@ -1208,9 +1208,6 @@
   /* ---------- the page's run ----------
      Copy that depends on whose loop it is stands in the page twice. */
   html:not([data-run="you"]) .if-y, html[data-run="you"] .if-b { display: none !important; }
-  .nav .brand { margin-right: 0; }
-  .nav-lap { flex: none; overflow: visible; margin: 0 auto 0 12px; fill: none; stroke: #00E0FF; stroke-width: 7; stroke-linejoin: round; }
-  .nav-lap circle { fill: #fff; stroke: #000; stroke-width: 5; }
 
   /* ---------- Live Activity: two working phones ---------- */
   .live { overflow: hidden; } .live > .wrap { position: relative; }
@@ -1613,7 +1610,7 @@
     html:not([lang="en"]) .play-bar button { padding: 0 10px; font-size: 13px; } html.flight-live .play-bar [data-pg="fly"][aria-pressed="false"] .g-off b { display: none; } html.flight-live .play-bar [data-pg="fly"][aria-pressed="false"] { width: 44px; padding: 0; justify-content: center; background: rgba(255,255,255,.14); }
     html.has-flight .play-boldi { bottom: calc(102px + env(safe-area-inset-bottom, 0px)); } html.has-flight .play-say { margin-bottom: 26px; }
   }
-  .g-fly { position: fixed; z-index: 101; left: 0; top: 0; width: 100px; height: 100px; transform-origin: 0 0; pointer-events: none; fill: rgba(0,224,255,.14); stroke: #00E0FF; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(0,224,255,.8)); }
+
   @media (max-width: 359px) { .play-bar button { padding: 0 9px !important; font-size: 13px !important; } .g-res .btn { padding: 0 11px !important; font-size: 13px !important; } .g-cta .btn { padding: 0 14px; font-size: 15.5px; } }
   .ground.is-off .g-cta .btn-ghost { display: none; } @media (max-height: 559px) { .g-cta .btn-ghost, .en-cta .btn-ghost { display: none; } }   /* no map to draw on there */
   @media (prefers-reduced-motion: reduce) { .ground canvas, .g-map > * { transition: opacity .2s !important; } }
@@ -2107,7 +2104,6 @@
     <a class="brand" href="#top" aria-label="RouteRush home">
       <img decoding="async" src="assets/routerush-logo-64.png" alt="RouteRush" width="30" height="30">
     </a>
-    <svg class="nav-lap" viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><use href="#rr-loop"/><circle cx="50.4" cy="96" r="10"/></svg>
     <nav class="nav-links" aria-label="Primary">
       <a href="#territory">Territory</a>
       <a href="#coach">Coach</a>
@@ -3222,8 +3218,8 @@
   });
 })();
 </script>
-<script src="assets/run.js?v=70c59259" defer></script>
-<script src="assets/home.js?v=f33dd0ec" defer></script>
+<script src="assets/run.js?v=077cd8e1" defer></script>
+<script src="assets/home.js?v=5836a833" defer></script>
 <script src="assets/rooms.js?v=da96abbb" defer></script>
 <script src="assets/more.js?v=a06f0585" defer></script>
 </body>
