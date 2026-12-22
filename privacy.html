@@ -82,9 +82,13 @@
   <p class="eyebrow">LEGAL</p>
   <div class="wordmark"><a href="/">RouteRush</a></div>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated 29 November 2026</p>
+  <p class="updated">Last updated 22 December 2026</p>
 
   <div class="changes">
+    <p><strong>What changed on 22 December 2026.</strong> We added how Boldi's route (new in
+    version 1.5.0) uses your location: when you ask for a loop, your exact position at that moment
+    goes to our server and to Mapbox to plan it. It does not go to any AI service provider, and we
+    do not save it. See <a href="#location">Location data</a>.</p>
     <p><strong>What changed on 20 November 2026.</strong> If you turn on location for Boldi, he
     now learns the name of the area you are in and the weather there when you chat with him or
     talk to him outside a run too, not only during a run. Your exact position and your routes are
@@ -100,12 +104,17 @@
     <li><strong>Account information</strong> — when you sign in with Apple or Google we store
     your email address (or sign-in identifier), display name, an optional profile photo and, if
     you add it, your home city, to create and secure your account.</li>
-    <li><strong>Location data</strong> — to record a run we collect precise GPS location while a
+    <li id="location"><strong>Location data</strong> — to record a run we collect precise GPS location while a
     workout is active, including the route path, distance, pace, and elevation. We do not track
     your location in the background when you are not recording an activity. If you turn on
     location for Boldi, the app also takes a single location reading when you send him a message
     or talk to him outside a run, only to work out which area you are in; that reading stays on
-    your phone for up to 10 minutes and is not saved.</li>
+    your phone for up to 10 minutes and is not saved. If you ask for a loop with Boldi's route,
+    the app sends your exact position at that moment and the distance you picked to our server,
+    which sends the position to Mapbox, without your name or account, to work out the loops. This
+    happens only when you tap to ask. No AI service provider receives it, and we do not save your
+    exact position or the suggested loops; our diagnostic logs keep your account ID and a position
+    rounded to about 1 km.</li>
     <li><strong>Health &amp; fitness data</strong> — with your permission we read workout and
     fitness metrics from Apple Health (such as workouts, distance, active energy, heart rate,
     sleep and recovery measures) to display and summarise your activity, and we may write
@@ -163,7 +172,8 @@
     and town), the weather there and how often you have run there are shared with Boldi when you
     chat with him or use voice coaching, during a run or outside one. Your exact position, your
     street or address and your routes are never sent to Boldi, and you can turn this off at any
-    time in <em>Settings › Boldi Coach</em>. The app may offer further optional items over time; each is off until you switch it
+    time in <em>Settings › Boldi Coach</em>. Boldi's route, the loop planner on the map, works
+    separately and uses no AI service provider; see <a href="#location">Location data</a>. The app may offer further optional items over time; each is off until you switch it
     on, and its screen says what it sends and whether anything is saved.</li>
   </ul>
   <p>To answer some questions, such as weather or race information, Boldi may search the web. A
@@ -243,7 +253,8 @@
     <li><strong>Apple</strong> — sign-in, Apple Health, in-app subscriptions, push notifications,
     and the weather and place names the app looks up for the area you are in.</li>
     <li><strong>Google</strong> — sign-in, if you choose Google sign-in.</li>
-    <li><strong>Mapbox</strong> — renders maps and route overlays.</li>
+    <li><strong>Mapbox</strong> — renders maps and route overlays, and works out the loops when you ask
+    for Boldi's route.</li>
     <li><strong>AI service providers</strong> — Anthropic, OpenAI, Google and OpenRouter, for the
     AI coach, as described <a href="#ai-coach">above</a>.</li>
   </ul>
