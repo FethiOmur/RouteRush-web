@@ -27,19 +27,21 @@
     var a = ARC[lo], b = ARC[hi]; return a[0] + (b[0] - a[0]) * ((u - a[1]) / ((b[1] - a[1]) || 1e-9));
   }
   function ss(t) { return t * t * (3 - 2 * t); }
+  /* The map's own size, not the window's: a phone's toolbar comes and goes over it. */
+  var bw = 0, bh = 0; function box() { bw = host.clientWidth || innerWidth; bh = host.clientHeight || innerHeight; } addEventListener('resize', box); box();
   function mix(a, b, t) { return a + (b - a) * t; }
   /* The pan is nearly done before the zoom gets deep: a degree left to cross is
      worth 2^zoom pixels. */
   function cam(t) {
     var u, w;
-    if (t < .30) { u = ss(t / .30); return { center: [mix(35, 9, u), mix(5, 40, u)], zoom: mix(__hero.zoom(innerWidth, innerHeight), 2.4, u), bearing: 0, pitch: 0 }; }
+    if (t < .30) { u = ss(t / .30); return { center: [mix(35, 9, u), mix(5, 40, u)], zoom: mix(__hero.zoom(bw, bh), 2.4, u), bearing: 0, pitch: 0 }; }
     if (t < .78) { u = ss((t - .30) / .48); w = 1 - Math.pow(1 - u, 4); return { center: [mix(9, ROME[0], w), mix(40, ROME[1], w)], zoom: mix(2.4, 14.2, u), bearing: 0, pitch: mix(0, 25, u) }; }
-    u = ss((t - .78) / .22); return { center: [mix(ROME[0], LAND[0], u), mix(ROME[1], LAND[1], u)], zoom: mix(14.2, 16.15 + Math.log2(innerHeight / 1080), u), bearing: mix(0, -35, u), pitch: mix(25, 62, u) };
+    u = ss((t - .78) / .22); return { center: [mix(ROME[0], LAND[0], u), mix(ROME[1], LAND[1], u)], zoom: mix(14.2, 16.15 + Math.log2(bh / 1080), u), bearing: mix(0, -35, u), pitch: mix(25, 62, u) };
   }
   /* The globe hangs beside the headline; by the time the headline has left, the
      camera looks at the middle of the screen. */
   function view(p) {
-    var t = warp(p), c = cam(t), k = 1 - (t < .30 ? ss(t / .30) : 1), o = __hero.shift(innerWidth, innerHeight);
+    var t = warp(p), c = cam(t), k = 1 - (t < .30 ? ss(t / .30) : 1), o = __hero.shift(bw, bh);
     c.padding = { left: Math.max(0, o[0] * 2 * k), right: 0, top: Math.max(0, o[1] * 2 * k), bottom: Math.max(0, -o[1] * 2 * k) }; return c;
   }
 
@@ -59,7 +61,7 @@
   };
 
   function build() {
-    var map, at = F.at || 0; clearTimeout(dog);
+    var map, at = F.at || 0; clearTimeout(dog); box();
     /* gives up only on a chain that is stuck; the picture covers a slow one */
     dog = setTimeout(function () { if (!F.live) { console.warn('hero map: too slow, drawn city instead'); fail(); } }, 45000);
     if (mapboxgl.supported && !mapboxgl.supported()) { fail(); return; }
@@ -83,7 +85,7 @@
   }
 
   function dress(map, world, terr, at) {
-    var K = innerHeight / 1080, claims = terr ? terr.features : [], dots = [];
+    var K = bh / 1080, claims = terr ? terr.features : [], dots = [];
     F.terr = claims;
     /* Illustrative claims on real cities. A claim is smaller than a pixel from
        far away, so each is also a dot of constant size, as in the app. */
@@ -146,17 +148,23 @@
   function clear() { clearTimeout(dog); var m = F.map; F.map = null; F.live = false; root.classList.remove('flight-live'); if (m) try { m.remove(); } catch (e) {} }
   /* Puts the map away while the visitor is far below it (phones have room for
      one map at a time) and brings it back on the way up. */
-  F.rest = function () { if (!F.map) return; clear(); if (F.at > .5) poster.src = poster.dataset.end; root.classList.toggle('at-end', F.at > .5); };
+  F.rest = function () { if (!F.map) return; clear(); F.still(); };
+  /* While there is no map, the picture is the one of where the visitor is. */
+  var first = poster.getAttribute('src');
+  F.still = function () { var e = F.at > .5, u = e ? poster.dataset.end : first; if (poster.getAttribute('src') !== u) poster.src = u; root.classList.toggle('at-end', e); };
   function fail() {
     if (F.dead) return; F.dead = true; clear();
     /* the section gets shorter: keep the visitor where they were */
-    var past = sec.getBoundingClientRect().bottom < innerHeight, h = sec.offsetHeight; root.classList.remove('has-flight', 'at-end'); if (past) scrollBy({ top: sec.offsetHeight - h, behavior: 'instant' });
+    RR.hold(function () { root.classList.remove('has-flight', 'at-end'); });
     if (F.ondead) F.ondead();
   }
-  function start() { if (F.map || F.dead) return; files = files || { world: data('/assets/world-territory.geojson'), terr: data('/assets/territory-rome.geojson') }; RR.mapbox().then(function () { if (!F.map && !F.dead) build(); }).catch(fail); }
+  function start() { if (F.map || F.dead) return; files = files || { world: data('/assets/world-territory.geojson'), terr: data('/assets/territory-rome.geojson') }; RR.mapbox().then(function () { if (F.map || F.dead) return; if (coarse && below()) near(); else build(); }).catch(fail); }
   /* a deep link lands below: no map unless the visitor comes up here */
-  function near() { RR.near(sec, start, '150% 0px'); }
-  if (coarse) { var m = RR.$('#more'); if (m) RR.near(m, function () { if (sec.getBoundingClientRect().bottom < -innerHeight) { F.rest(); near(); } }, '100% 0px'); }
+  var waits = false;
+  function near() { if (waits) return; waits = true; RR.near(sec, function () { waits = false; start(); }, '150% 0px'); }
+  function below() { return sec.getBoundingClientRect().bottom < -1.6 * innerHeight; }
+  /* every time the second map comes near, not only the first */
+  if (coarse && 'IntersectionObserver' in window) { var m = RR.$('#more'); if (m) new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting && F.map && below()) { F.rest(); near(); } }, { rootMargin: '100% 0px' }).observe(m); }
   if (location.hash && !/^#top$/.test(location.hash)) { root.classList.add('at-end'); poster.src = poster.dataset.end; F.at = 1; if (document.readyState === 'complete') near(); else addEventListener('load', near, { once: true }); }
   else start();
 
@@ -195,7 +203,7 @@
     var TILT = .56, LF = Math.sqrt(1 - TILT * TILT), TOP = 40 * LF, HIGH = 160;
     var PAL = ['#8FD3FF', '#FFA9B8', '#9FE8C8', '#C9B3F7', '#FFC98F', '#8FE8E8', '#F5E1A0', '#FFB0DC', '#C5E89A', '#AEBBFF', '#FFB3A7', '#A8CBFF'];
     var D, C, q, dark, lit, slab, dpr = 1, vw = 0, vh = 0, V = {}, cam = { x: 0, y: 0, s: 1 }, home, first;
-    var claims = [], path = [], edges = [], live = null, flood = null, mode = 'idle', touched = false, drawArmed = !coarse, landed = false;
+    var claims = [], path = [], edges = [], live = null, flood = null, mode = 'idle', touched = false, armed = false, landed = false;
     var pins = [], head = new Image(), mask, maskCtx, rivalMask, MQ = .5;
     var p = 0, want = 0, t0 = 0, sink = RR.spring(0, RR.LEAD), mx = RR.spring(0, RR.TRAIL), my = RR.spring(0, RR.TRAIL), over = false, pressed = false;
 
@@ -366,9 +374,9 @@
       sec.classList.toggle('is-late', p > .46 || map); if (X) { sec.classList.toggle('is-l1', p > .3); sec.classList.toggle('is-l2', p > .72); sec.classList.toggle('is-away', out === 1 && !map); }
       if (map === was) return; was = map; root.classList.toggle('at-map', map); sec.classList.toggle('is-map', map); hero.inert = map; panel.inert = !map;
       if (map && !landed) { landed = true; if (!touched) { speak.mute = true; speak('demo', { d: num(RR.boldi.km, 1), a: num(RR.boldi.km2, 2) }); speak.mute = false; speak.last = null; } }
-      if (!map && coarse) arm(false);
+      if (!map) arm(false);
     }
-    function scroll() { var r = sec.getBoundingClientRect(), h = X ? vh * X.LONG : r.height - vh; want = h > 40 ? clamp(-r.top / h, 0, 1) : 0; if (X) X.at = want; if (r.bottom > 0) kick(); }
+    function scroll() { var r = sec.getBoundingClientRect(), h = X ? vh * X.LONG : r.height - vh; want = h > 40 ? clamp(-r.top / h, 0, 1) : 0; if (X) { X.at = want; if (!X.live) X.still(); } if (r.bottom > 0) kick(); }
 
     /* ---------- playing ---------- */
     function way(a, b, used) {
@@ -386,7 +394,7 @@
       var s = T(key, vars); if (say.textContent === s) return; say.textContent = s; if (speak.last === key) return; speak.last = key;   /* a new thought pops, a new number does not */
       if (!speak.mute) $('#play-live').textContent = s; say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop');
     }
-    var token = 0, turn = {};
+    var token = 0, turn = {}, asked = null;
     function tween(ms, step, done) {
       if (reduced.matches) { step(1); kick(); if (done) done(); return; }
       var from = performance.now(), my = token; (function f(now) { if (my !== token) return; var t = clamp((now - from) / ms, 0, 1); step(t); kick(); if (t < 1) requestAnimationFrame(f); else if (done) done(); })(from);
@@ -407,7 +415,7 @@
     function block(ps) { var s = RR.piece(D, ps, { k: Math.min(1.25, q), t: TILT, depth: 34, dpr: 1 }); s.depth = 34; return s; }
     /* the new outline leaves the map and takes its place in the bar */
     function fly(ps) {
-      var to = $('.nav-lap'); if (!to || reduced.matches || !to.animate) return; var t = to.getBoundingClientRect(), b = RR.box([].concat.apply([], ps)), r = stage.getBoundingClientRect(), k = X ? 0 : Math.max(b.w, b.h) * V.s / 92, x = X ? 0 : sx(b.x + b.w / 2) + r.left, y = X ? 0 : sy(b.y + b.h / 2, 34) + r.top;
+      var to = $('.nav-lap'); if (!to || reduced.matches || !to.animate || X && !X.map) return; var t = to.getBoundingClientRect(), b = RR.box([].concat.apply([], ps)), r = stage.getBoundingClientRect(), k = X ? 0 : Math.max(b.w, b.h) * V.s / 92, x = X ? 0 : sx(b.x + b.w / 2) + r.left, y = X ? 0 : sy(b.y + b.h / 2, 34) + r.top;
       if (X) { var m = X.map.project(D.geo(b.x + b.w / 2, b.y + b.h / 2)), e = X.map.project(D.geo(b.x + b.w, b.y + b.h / 2)); k = Math.max(.6, Math.hypot(e.x - m.x, e.y - m.y) * 2 / 92); x = m.x + r.left; y = m.y + r.top; }
       var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('class', 'g-fly'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<use href="#rr-loop"/>'; document.body.appendChild(s); to.style.opacity = 0;
       s.animate([{ transform: 'translate(' + (x - 50 * k) + 'px,' + (y - 50 * k * TILT) + 'px) scale(' + k + ',' + k * TILT + ')', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(' + t.left + 'px,' + t.top + 'px) scale(' + t.width / 100 + ')', opacity: 1 }], { duration: 900, delay: 420, easing: 'cubic-bezier(.5,0,.12,1)', fill: 'both' }).onfinish = function () { s.remove(); to.style.opacity = ''; to.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' }); };
@@ -416,11 +424,11 @@
     /* A loop that is still filling when something else starts is finished at once. */
     function stop() { token++; if (mode === 'fly') landed3d(); down = false; if (flood) land(); live = null; path = []; edges = []; mode = 'idle'; }
     function land() {
-      var f = flood; flood = null; live = null; mode = 'idle'; claims.push(f.c); if (claims.length > 6) claims.shift(); if (coarse) arm(false); sec.classList.add('has-claim');
+      var f = flood; flood = null; live = null; mode = 'idle'; claims.push(f.c); if (claims.length > 6) claims.shift(); arm(false); sec.classList.add('has-claim');
       rising = true; RR.tween(X ? 1100 : 700, function (u) { f.c.up = easeOut(u); kick(); }, function () { rising = false; kick(); }); if (RR.set('you', f.l, f.c.ps, f.m, f.m2)) fly(f.c.ps);
     }
     function mineOnly() { if (claims[0] && claims[0].demo) claims.shift(); }
-    function giveUp(key) { stop(); if (!claims.length) wipe(); speak(key); kick(); }
+    function giveUp(key) { stop(); if (armed) arm(true); if (!claims.length) wipe(); speak(key); kick(); }
     function plan(km) {
       stop(); touched = true; var set = D.p[km]; if (!set) return; mineOnly(); var k = turn[km] == null ? (km === '3' ? 0 : -1) : turn[km], es, n = 0, key;   /* the first 3 km loop is the example itself */
       do { k = (k + 1) % set.length; es = set[k]; } while (count(RR.loops(D, D.s, es)).add < .02 && ++n < set.length);   /* a loop that wins nothing is not a plan */
@@ -428,8 +436,9 @@
       moveCam(fit(l), 900, function () { run(l, 1500 + km * 420, function () { close(D.s, es, 'boldi', key); }); });
     }
     function wipe() { claims = [{ ps: RR.boldi.polys, r: 0, up: 0, demo: true }]; sec.classList.remove('has-claim'); }
-    /* While drawing is on, the map holds the page still. It lets go by itself. */
-    function arm(on) { drawArmed = on || !coarse; clearTimeout(idle); if (on && coarse) idle = setTimeout(function () { if (!down) arm(false); }, 9000); sec.classList.toggle('is-drawing', on && coarse); $('[data-pg="draw"]').setAttribute('aria-pressed', String(on && coarse)); }
+    /* A mouse can always draw. A finger also scrolls, so it has to be told: while
+       drawing is on, the map holds the page still. It lets go by itself. */
+    function arm(on) { clearTimeout(idle); if (on) idle = setTimeout(function () { if (!down) arm(false); }, 9000); if (on === armed) return; armed = on; sec.classList.toggle('is-drawing', on); $('[data-pg="draw"]').setAttribute('aria-pressed', String(on)); }
 
     /* going back over one's own steps takes them back; going round something does not */
     function round(n, es) { return RR.loops(D, n, es).reduce(function (s, l) { return s + Math.abs(RR.area(l)); }, 0) > 12000; }
@@ -441,7 +450,7 @@
       if (!lit || !tall.matches || e.button > 0 || down || !e.isPrimary) return;
       if (X ? !was : p < .3) { if (!X && onPiece(e)) { pressed = true; sink.k = RR.LEAD[0]; sink.c = RR.LEAD[1]; sink.to = 1; sec.classList.add('is-down'); kick(); } return; }
       if (mode === 'fly') { stop(); moveCam(fit(lastRun()), 1100); return; }
-      if (!was || !drawArmed) return; var s = spot(e), n = nearest(world(s[0], s[1]), 170); if (n == null) return;
+      if (!was || X && !X.live || !armed && e.pointerType !== 'mouse') return; var s = spot(e), n = nearest(world(s[0], s[1]), 170); if (n == null) return;
       stop(); mineOnly(); touched = true; down = true; finger = e.pointerId; clearTimeout(idle); cv.setPointerCapture(e.pointerId); mode = 'draw'; path = [n]; edges = []; live = D.pos[n].concat(D.pos[n]); speak.last = null; speak('go'); kick(); e.preventDefault();
     });
     function release() { if (!pressed) return; pressed = false; sink.k = RR.THROW[0]; sink.c = RR.THROW[1]; setTimeout(function () { sink.to = 0; kick(); }, sink.x < .6 ? 130 : 0); sec.classList.remove('is-down'); }
@@ -473,14 +482,15 @@
       tween(Math.min(1500, 350 + n * 22), function (t) { live = from.concat(tail.slice(0, Math.max(1, Math.round(n * easeIO(t))) * 2)); }, function () { close(st, es, 'me'); });
     }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('touchstart', function (e) { if (coarse && drawArmed && was) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchstart', function (e) { if (armed && was) e.preventDefault(); }, { passive: false });
     $$('[data-pg]', sec).forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (!lit) return; var k = b.dataset.pg; speak.mute = false; speak.last = null;
-        if (k === 'draw') { stop(); touched = true; if (coarse) arm(!sec.classList.contains('is-drawing')); moveCam(X ? pose() : home, X ? 1300 : 700); speak('idle'); }
+      b.addEventListener('click', function (e) {
+        if (!lit) return; var k = b.dataset.pg; speak.mute = false; speak.last = null; asked = null;
+        if (X && !X.live) { asked = b; return; }   /* the map is still coming: landing() does it then */
+        if (k === 'draw') { stop(); touched = true; if (coarse || e.pointerType === 'touch') arm(!armed); moveCam(X ? pose() : home, X ? 1300 : 700); speak('idle'); }
         else if (k === 'fly') { if (mode === 'fly') { stop(); if (X) moveCam(fit(lastRun()), 1100); } else replay(); }
         else if (k === 'clear') { if (document.activeElement === b) $('[data-pg="draw"]', sec).focus({ preventScroll: true }); stop(); wipe(); RR.reset(); show(RR.boldi.m, RR.boldi.m2, count(RR.boldi.polys).took); touched = true; if (!X) moveCam(home, 700); speak('idle'); }
-        else { if (coarse) arm(false); plan(k); }
+        else { arm(false); plan(k); }
       });
     });
 
@@ -494,6 +504,7 @@
       return { center: [mix(a.center[0], b.center[0], t), mix(a.center[1], b.center[1], t)], zoom: mix(a.zoom, b.zoom, t), bearing: mix(a.bearing, b.bearing, t), pitch: mix(a.pitch, b.pitch, t), padding: { left: P('left'), right: P('right'), top: P('top'), bottom: P('bottom') } };
     }
     function pose(l) {   /* where a line, or all the known streets, can be seen between the words */
+      if (!X.map) return seat || X.view(1);   /* the map has just been lost */
       var b = l ? RR.box(l) : { x: D.w * .33, y: D.h * .3, w: D.w * .36, h: D.h * .36 }, small = vw <= 900, s = new mapboxgl.LngLatBounds();
       for (var i = 0; l && i < l.length; i += 2) s.extend(D.geo(l[i], l[i + 1]));
       if (!l) [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (q) { s.extend(D.geo(b.x + b.w * q[0], b.y + b.h * q[1])); });
@@ -574,10 +585,14 @@
     function landing() {   /* the map is up (again) */
       sent = {}; runner = null; still0 = performance.now(); if (!lit) { kick(); return; }
       if (X.terr && X.terr.length) { rivalMask = paint(X.terr.map(function (f) { var o = []; f.geometry.coordinates[0].forEach(function (c) { var q = D.loc(c[0], c[1]); o.push(q[0], q[1]); }); return o; })); if (mode === 'idle') tell(); }
-      kick();
+      kick(); if (asked) { var b = asked; asked = null; if (was) b.click(); }
     }
     /* No live map after all: the page's own city takes over. */
     function drawn() { X = null; lit = null; seat = null; runner = null; stop(); claims = []; was = null; ['is-l1', 'is-l2', 'is-away', 'is-ready'].forEach(function (c) { sec.classList.remove(c); }); if (tall.matches) begin(); }
+
+    /* for RR.hold: how far through the pinned part, 0 to 1 */
+    function travel(r) { var h = stage.clientHeight; return !tall.matches || !root.classList.contains('has-ground') ? 0 : root.classList.contains('has-flight') && X ? h * X.LONG : r.height - h; }
+    RR.spot.ground = { get: function (r) { var h = travel(r); return h > 40 ? clamp(-r.top / h, 0, 1) : 0; }, set: function (v, r) { return r.top + v * Math.max(0, travel(r)); } };
 
     /* ---------- start ---------- */
     var heard = false;

@@ -210,8 +210,8 @@
     /* letter by letter where the browser set them, so every language and font lands right */
     var walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), t, R = document.createRange(); g.textBaseline = 'alphabetic';
     while ((t = walk.nextNode())) {
-      if (!t.nodeValue.trim() || !t.parentNode.getClientRects().length) continue; var s = getComputedStyle(t.parentNode), m; g.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; g.fillStyle = s.color; m = g.measureText('H');
-      for (var o = 0; o < t.length; o++) { if (!t.nodeValue[o].trim()) continue; R.setStart(t, o); R.setEnd(t, o + 1); var B = R.getBoundingClientRect(); if (B.width) g.fillText(t.nodeValue[o], B.left - b.left, B.top - b.top + (B.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent); }
+      if (!t.nodeValue.trim() || !t.parentNode.getClientRects().length) continue; var s = getComputedStyle(t.parentNode), m; g.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; g.fillStyle = s.color; m = g.measureText('H'); var fs = parseFloat(s.fontSize), up = m.fontBoundingBoxAscent || fs * .93, dn = m.fontBoundingBoxDescent || fs * .24;   /* Firefox before 116 does not know them */
+      for (var o = 0; o < t.length; o++) { if (!t.nodeValue[o].trim()) continue; R.setStart(t, o); R.setEnd(t, o + 1); var B = R.getBoundingClientRect(); if (B.width) g.fillText(t.nodeValue[o], B.left - b.left, B.top - b.top + (B.height - up - dn) / 2 + up); }
     }
     g.globalCompositeOperation = 'destination-out'; var hole = function (x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     if (i === 1) [[2.4, 7.3], [39.6, 7.3], [2.4, 34.4], [39.6, 34.4]].forEach(function (q) { hole(q[0] * em, q[1] * em, .75 * em); });
@@ -675,7 +675,8 @@
       b.yv += b.vx * .012; b.w = b.vx * .002; kick();
     }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
-    el.addEventListener('click', function () { if (moved) { moved = false; return; } pick(b, b.focus); });
+    el.addEventListener('touchmove', function (e) { if (held === b && e.cancelable) e.preventDefault(); }, { passive: false });   /* taken sideways, it may then go up */
+    el.addEventListener('click', function () { if (moved) { moved = false; return; } pick(b, b.focus); var y = say.getBoundingClientRect().top; if (y < 76) scrollBy({ top: y - 84, behavior: RR.reduced.matches ? 'instant' : 'smooth' }); });   /* a low window: its words may be above it */
     el.addEventListener('focus', function () { var k = false; try { k = el.matches(':focus-visible'); } catch (e) {} if (k && !held) { b.focus = true; if (!live || queue.length) { seen = hurry = true; if (live) settle(); else go(); } face(); pick(b, true); } });
     el.addEventListener('blur', function () { b.focus = false; if (want === b) want = null; if (up === b && !RR.reduced.matches) { letgo(); kick(); } });
     el.addEventListener('dragstart', function (e) { e.preventDefault(); });

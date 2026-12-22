@@ -46,6 +46,30 @@
     var kick = function () { if (!id && awake) id = requestAnimationFrame(f); };
     kick.sleep = function (s) { awake = !s; if (s) { cancelAnimationFrame(id); id = 0; last = 0; } else kick(); }; return kick;
   };
+  /* ---------- the visitor's place ----------
+     Turning a phone, or losing the live map, changes the height of whole
+     sections. What was in the middle of the window is brought back there. A
+     pinned section says in RR.spot[id] where in its scenes the visitor is. */
+  RR.spot = {};
+  (function () {
+    var parts = $$('main > section, footer'), at = null, ours = -1, t = 0, turn = 0, probe = doc.createElement('i'), key; if (!parts.length) return;
+    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;top:0;height:100vh;height:100svh'; doc.body.appendChild(probe);
+    /* not innerHeight: a phone's toolbar changes that, and nothing moves for it */
+    function size() { return root.clientWidth + 'x' + probe.offsetHeight; }
+    function read() {
+      var mid = innerHeight / 2, i = 0, r; for (; i < parts.length; i++) { r = parts[i].getBoundingClientRect(); if (r.bottom > mid || i === parts.length - 1) break; }
+      var h = RR.spot[parts[i].id]; return { e: parts[i], v: h ? h.get(r) : null, f: (mid - r.top) / (r.height || 1) };
+    }
+    function go(a) {
+      var h = RR.spot[a.e.id], r = a.e.getBoundingClientRect(), y = h && a.v != null ? h.set(a.v, r) : r.top + a.f * r.height - innerHeight / 2;
+      scrollTo({ top: Math.max(0, Math.round(y + scrollY)), behavior: 'instant' }); ours = scrollY;
+    }
+    RR.hold = function (change) { var a = scrollY > 2 ? read() : null; change(); if (a) go(a); };
+    key = size();
+    addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(function () { if (size() === key && Math.abs(scrollY - ours) > 2) { at = scrollY > 2 ? read() : null; ours = -1; } }, 100); }, { passive: true });
+    /* after the sections have measured themselves again (more.js waits 120 ms) */
+    addEventListener('resize', function () { if (size() === key) return; clearTimeout(turn); turn = setTimeout(function () { key = size(); if (at) go(at); }, 260); });
+  })();
   RR.tween = function (ms, fn, done) {
     if (RR.reduced.matches || !ms) { fn(1); if (done) done(); return function () {}; }
     var t0 = 0, dead = false; requestAnimationFrame(function f(n) { if (dead) return; t0 = t0 || n; var t = Math.min(1, (n - t0) / ms); fn(t); if (t < 1) requestAnimationFrame(f); else if (done) done(); });
@@ -243,8 +267,8 @@
   /* What lies behind the bar: a picture (map, pinned scenes) or a page of text.
      The stylesheet makes the glass clearer or darker for it. */
   (function () {
-    var g = $('#ground'), m = $('#more'), t = 0;
-    function look() { t = 0; [[g, 'at-ground'], [m, 'at-more']].forEach(function (x) { if (!x[0]) return; var r = x[0].getBoundingClientRect(), v = r.top <= 40 && r.bottom >= 40; if (v !== root.classList.contains(x[1])) root.classList.toggle(x[1], v); }); }
+    var g = $('#ground'), m = $('#more'), nav = $('#nav'), t = 0;
+    function look() { t = 0; [[g, 'at-ground'], [m, 'at-more']].forEach(function (x) { if (!x[0]) return; var r = x[0].getBoundingClientRect(), v = r.top <= 40 && r.bottom >= 40; if (v !== root.classList.contains(x[1])) root.classList.toggle(x[1], v); }); if (nav) nav.classList.toggle('is-text', !root.classList.contains('at-ground') && !root.classList.contains('at-more')); }
     addEventListener('scroll', function () { t = t || requestAnimationFrame(look); }, { passive: true }); look();
   })();
   addEventListener('beforeprint', function () { $$('details:not([open])').forEach(function (d) { d.open = true; d.setAttribute('data-print', ''); }); });

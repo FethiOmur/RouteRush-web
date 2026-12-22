@@ -212,7 +212,7 @@
     var WALL = 90;   /* highest wall in map units on a phone */
     function view(i) {
       var n = narrow.matches, b = box.getBoundingClientRect(), s = stage.getBoundingClientRect(), y = b.top - s.top;
-      if (!n) return { s: .8 * S, x: W * .66, y: y + b.height * .5 };
+      if (!n) return { s: .8 * S, x: W * .66, y: y + b.height * .5 + (i === 6 && H <= 760 ? 28 : 0) };   /* a low window: the figure over the wall clears the bar */
       if (i === 6) {   /* the whole outline, walls included, between the bar and the card */
         var top = 82, free = Math.max(60, rect($('.p6 .m-glass')).y - 14 - top), bh = (B[3] - B[1]) * .5, z = Math.min(W * .9 / (B[2] - B[0]), free / (bh + WALL));
         return { s: z, x: W / 2 + (C[0] - (B[0] + B[2]) / 2) * z, y: top + (free + WALL * z) / 2 - ((B[1] + B[3]) / 2 - C[1]) * z * .5 };
@@ -357,6 +357,16 @@
     city.v.forEach(function (v) { var i = document.createElement('i'); i.style.setProperty('--h', ((14 + 58 * (330 - v) / 61) / 72 * 100).toFixed(1) + '%'); bar.appendChild(i); cols.push(i); });
     function pick(k, say) { city.sel = up ? k : -1; cols.forEach(function (c, i) { c.classList.toggle('is-on', i === k); }); tip.style.left = (k + .5) / 24 * 100 + '%'; tip.textContent = pace(city.v[k]); range.setAttribute('aria-valuetext', pace(city.v[k]) + ' /km'); if (say) kick(); }
     range.addEventListener('input', function () { if (!up) { up = true; city.pace = 1; bar.classList.add('is-up'); area.textContent = num(.5, 2); } token++; city.pace = 1; pick(+range.value, true); });
+    /* iOS moves a slider only by its thumb, and this one is invisible: a finger
+       anywhere on the chart takes the bar under it. Up and down stays the page's. */
+    (function () {
+      var id = null, x0 = 0, going = false;
+      function to(e) { var r = range.getBoundingClientRect(), k = clamp(Math.floor((e.clientX - r.left) / r.width * 24), 0, 23); if (up && +range.value === k) return; range.value = k; range.dispatchEvent(new Event('input')); }
+      range.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; id = e.pointerId; x0 = e.clientX; going = false; });
+      range.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; going = going || Math.abs(e.clientX - x0) > 5; if (going) to(e); });
+      range.addEventListener('pointerup', function (e) { if (e.pointerId !== id) return; id = null; to(e); });
+      range.addEventListener('pointercancel', function (e) { if (e.pointerId === id) id = null; });
+    })();
     me.enter = function (done) { city.load(); city.aim(6, active < 5 && city.bend === 0 && !city.wall); city.d = 1; city.fill = 1; city.fade = 1; city.bend = 0; city.dark = 0; up = done; city.pace = done ? 1 : 0; bar.classList.toggle('is-up', done); pick(+range.value); if (done) { area.textContent = num(.5, 2); } else area.textContent = num(0, 2);
       if (city.wall < 1) tween(800, function (t) { city.wall = out(t); }); };
     me.play = function () { roll(area, 0, .5, 800, function (v) { return num(v, 2); }); var my = token; later(1500, function () { if (my !== token) return; up = true; bar.classList.add('is-up'); tween(1300, function (t) { if (my === token) city.pace = t; }, function () { if (my === token) pick(+range.value, true); }); }); };
@@ -394,7 +404,7 @@
   /* ---------- 8. the app's Map Modes card, on a live map ---------- */
   var S8 = (function () {
     var sc = scenes[7], pane = $('.m-pane.p8'), host = $('.m-map'), sl = $('[data-slot]', sc), bar = $$('.s8-bar button', sc), cards = $$('.s8-m button', sc), span = $$('.s8-rg button', sc), sw = $$('[role="switch"]', sc), me = {};
-    var map, ok = false, state = 0, turn = 0, tilt = 0, mv = null, show = null, chose = false, snap = null, data = null, file = null, bare = false, dog = 0;   /* bare: a style is up, its layers wait for the data */
+    var map, ok = false, state = 0, turn = 0, tilt = 0, mv = null, show = null, chose = false, snap = null, data = null, file = null, bare = false, dog = 0, lost = 0;   /* bare: a style is up, its layers wait for the data */
     /* What the card says; the map follows it. y: style, m: mode, g: heatmap range. */
     var at = { y: 'sat', m: '', g: 'heat', hill: false, labels: false, places: true };
     var FLAT = { c: [7.7075, 45.0625], z: 13.1, b: 62 }, HIGH = { c: [7.7125, 45.0635], z: 13.35, b: 70 };
@@ -407,7 +417,9 @@
       sc.dataset.y = pane.dataset.y = at.y; sc.classList.toggle('has-heat', at.m === 'heat');
       var b = bar.filter(function (x) { return x.dataset.y === at.y; })[0]; sl.style.left = b.offsetLeft + 'px'; sl.style.width = b.offsetWidth + 'px'; if (active === 8) aim(rect(sl));
     }
-    function drawn() { root.classList.add('is-drawn'); at.y = 'sat'; at.m = 'terr'; at.hill = true; paint(); $$('button', sc).forEach(function (b) { b.disabled = true; }); }
+    function drawn() {
+      if (!root.classList.contains('is-drawn')) { var p = $('p', arts[7]), s = p.textContent.trim(); p.textContent = s.replace(/\s+[^.!?]+[.!?]$/, ''); }   /* its last sentence invites to try the card */
+      root.classList.add('is-drawn'); at.y = 'sat'; at.m = 'terr'; at.hill = true; paint(); $$('button', sc).forEach(function (b) { b.disabled = true; }); }
 
     /* -- the camera: flat from above, or low over the river with the hills up -- */
     var pad = null;   /* on a phone the card covers the middle, so the view is centred in the room above it */
@@ -532,10 +544,10 @@
         /* The logo and credits have to stay readable, so they sit above the shade. */
         var credit = host.querySelector('.mapboxgl-control-container'); if (credit) stage.appendChild(credit);
         map.once('idle', function () { if (m !== map) return; clearTimeout(dog); ok = true; root.classList.add('is-sat'); config(); cam(); mode(true); if (at.hill && !tilt) terrain(true); if (url() !== worn) style(at.y); });
-        map.on('webglcontextlost', function () { if (m === map) { kill(); drawn(); } });
+        map.on('webglcontextlost', function () { if (m !== map) return; kill(); if (++lost > 2) { drawn(); return; } state = 0; if (active === 8) me.soon(); });   /* iOS takes it from a page in the background */
       } catch (e) { kill(); drawn(); }
     }
-    function watch() { clearTimeout(dog); dog = setTimeout(function () { if (map && !ok) { kill(); drawn(); } }, 20000); }
+    function watch() { clearTimeout(dog); dog = setTimeout(function () { if (!map || ok) return; if (document.hidden) { watch(); return; } kill(); drawn(); }, 20000); }
     function kill() { clearTimeout(dog); ok = bare = false; swap++; snap = null; root.classList.remove('is-sat'); if (map) { var m = map; map = null; try { m.remove(); } catch (e) {} var c = $('.more-stage > .mapboxgl-control-container'); if (c) c.remove(); host.textContent = ''; } }
     /* Phones have room for one map: far away it goes, and is built again on the way back. */
     me.far = function () { if (map && narrow.matches) { kill(); state = 0; } };
@@ -558,6 +570,18 @@
       live.textContent = (i ? $('h3', arts[i - 1]) : $('h2', head)).textContent;
     });
   });
+
+  /* for RR.hold: the scene, whether it is a pinned one or a line of the list */
+  if (window.RR && RR.spot) RR.spot.more = {
+    get: function (r) {
+      if (on) return Math.max(0, active); var best = 0, d = 1e9, mid = innerHeight / 2;
+      [head].concat(arts).forEach(function (a, k) { if (!a) return; var q = a.getBoundingClientRect(), e = Math.abs((q.top + q.bottom) / 2 - mid); if (e < d) { d = e; best = k; } }); return best;
+    },
+    set: function (i, r) {
+      if (!on) return (i ? arts[i - 1] : head).getBoundingClientRect().top - 100;
+      var h = stage.clientHeight, n = i < 2 ? 0 : i - 1; return track.getBoundingClientRect().top + (n ? h * (narrow.matches ? .3 : .34) + (n - .5) * h * (narrow.matches ? .66 : .8) : 0);
+    }
+  };
 
   /* ---------- start ---------- */
   layout();

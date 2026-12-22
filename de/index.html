@@ -1316,8 +1316,8 @@
   .lang-hint.has-lens { -webkit-backdrop-filter: var(--lens) blur(8px) saturate(1.2); backdrop-filter: var(--lens) blur(8px) saturate(1.2); }
   .lang-hint a { background: rgba(255,255,255,.17); color: #fff; } .lang-hint a:hover { background: rgba(255,255,255,.26); }
   @media (min-width: 901px) { .lang-hint { left: auto; right: 24px; transform: translateY(14px); } .lang-hint.is-in { transform: none; } html.has-flight.at-ground .lang-hint { right: 128px; } html.at-ground.at-map .lang-hint { bottom: auto; top: 86px; } html.has-flight.at-ground.at-map .lang-hint { right: 24px; } }
-  /* Clear glass needs a calm backdrop: what scrolls up to the bar dims on its
-     way there, so a white heading never fights the links. */
+  /* Over text the glass is dark: a white heading, or an opened answer, never fights the links. */
+  .nav.is-text .wrap { background: rgba(5,6,10,.82); }
   .nav::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; height: 132px; pointer-events: none; opacity: 0; transition: opacity .4s ease;
     background: linear-gradient(rgba(0,0,0,.9), rgba(0,0,0,.74) 46%, transparent); }
   html:is(.at-ground, .at-more) .nav::before { opacity: 0 !important; }
@@ -1355,7 +1355,9 @@
   .more-stage > .mapboxgl-control-container { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .3s; } .more.is-sat[data-at="8"] .more-stage > .mapboxgl-control-container { opacity: 1; } .more:not([data-at="8"]) .more-stage > .mapboxgl-control-container { visibility: hidden; }
   .more-stage .mapboxgl-ctrl-attrib { background: rgba(0,0,0,.4) !important; color: rgba(255,255,255,.7); font-size: 10px; } .more-stage .mapboxgl-ctrl-attrib a { color: rgba(255,255,255,.8); }
   body:has(.more.is-live[data-on]) .lang-hint { opacity: 0 !important; visibility: hidden; }
-  .more:not(.is-drawn) .m-poster { display: none; } .m-poster { background: url(/assets/more/satellite.webp) 30% 40% / cover; } .more.is-drawn[data-at="8"] .m-poster { opacity: 1; animation: poster 14s ease-out both; } @keyframes poster { to { transform: scale(1.05); } }
+  /* the still picture: until the map is up, and instead of it when there is none */
+  .m-poster { background: 30% 40% / cover; } .more:is([data-at="6"], [data-at="7"], [data-at="8"], .is-drawn) .m-poster { background-image: url(/assets/more/satellite.webp); } .more[data-at="8"]:not(.is-sat) .m-poster { opacity: 1; } .more.is-sat .m-poster { transition: opacity .4s .5s; } .more:not(.is-drawn) .m-poster { filter: blur(9px) saturate(.45) brightness(.6); transform: scale(1.06); }
+  .more.is-drawn[data-at="8"] .m-poster { animation: poster 14s ease-out both; } .is-drawn .s8-m button:not([aria-pressed="true"]), .is-drawn .s8-bar button:not([aria-pressed="true"]), .is-drawn .s8-rs { opacity: .42 !important; } @keyframes poster { to { transform: scale(1.05); } }
   .m-shade { z-index: 1; background: linear-gradient(#000, transparent 13%, transparent 46%, rgba(0,0,0,.86) 78%, #000), linear-gradient(90deg, rgba(0,0,0,.72), transparent 42%); }
   .more[data-at="8"] .m-shade { background: linear-gradient(rgba(0,0,0,.75), transparent 16%, transparent 50%, rgba(0,0,0,.8) 80%, rgba(0,0,0,.94)); }
   .m-white { position: absolute; z-index: 2; left: 0; top: 0; background: #fff; transform-origin: 50% 50%; }
@@ -1463,6 +1465,12 @@
     .s7 [data-slot], .s7-h { left: 119px; top: 124px; width: 112px; height: 112px; } .s7-h svg { width: 58px; } .s7-in, .s7-out { width: 150px; top: 0; } .s7-out { top: auto; bottom: 0; } .s7-in div, .s7-out div { display: grid; gap: 7px; margin-top: 8px; } .s7 em { display: block; font-size: 12.5px; line-height: 1.2; text-wrap: balance; } .s7 p { font-size: 12px; } .s7 p b { display: inline; font-size: 18px; margin-right: 6px; }
     .s8 .m-sheet { top: auto; bottom: 0; width: 350px; height: 226px; padding: 13px 14px; border-radius: 28px; } .s8-h { height: 26px; } .s8-h > b { font-size: 17px; } .s8-rg button { height: 22px; padding: 0 10px; font-size: 12px; } .s8-rg { padding: 2px; } .s8-m { gap: 8px; margin-top: 8px; } .s8-m i { height: 54px; border-radius: 14px; } .s8-m button { font-size: 12px; } .s8-m span { margin-top: 5px; line-height: 15px; } .s8-l { display: none; } .s8-bar { height: 40px; margin-top: 10px; } .s8-bar [data-slot] { height: 32px; } .s8-bar button { font-size: 13px; }
     html:is([lang="it"], [lang="es"]) .s8-m button { font-size: 10.5px; } .p8 .m-glass { background-color: rgba(5,6,10,.6); } .p8[data-y="dusk"] .m-glass { height: 226px; } .s8-rs { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; } .s8-r { height: 28px; gap: 9px; } .s8-r b { font-size: 13px; line-height: 1.1; } .s8-sm { width: 42px; height: 26px; } .s8-sm i { width: 20px; height: 20px; } .s8-sm[aria-checked="true"] i { left: 19px; }
+  }
+  /* low laptop windows: flat, wide words leave the scene its height, so its labels stay readable */
+  @media (min-width: 901px) and (max-height: 760px) {
+    .is-live .m-copy { bottom: 26px; } .m-scenes { top: 78px; bottom: calc(26px + var(--copy) + 18px); }
+    .is-live article { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); gap: 48px; } .is-live article h3, html:not([lang="en"]) .is-live article h3 { font-size: clamp(30px, min(3.5vw, 7.4vh), 52px); max-width: none; line-height: 1; } .is-live article p { font-size: 16px; line-height: 1.42; } .is-live .m-note { margin-top: 5px; }
+    .s3-line, .s6-who em, .s6-card { font-size: 15px; }
   }
   /* short phones: a shorter card leaves the ground its room */
   @media (max-width: 900px) and (max-height: 720px) { .p6 .m-glass, .s6 .m-sheet { height: 200px; } .s6 .m-sheet { padding-top: 12px; } .s6-who { margin-bottom: 3px; } .s6-card { height: 52px; margin-top: 7px; padding-block: 7px; } .s6-ch { height: 34px; bottom: 12px; } .s6-ch input { inset: -10px 0; height: calc(100% + 20px); } }
@@ -1607,7 +1615,7 @@
   }
   .g-fly { position: fixed; z-index: 101; left: 0; top: 0; width: 100px; height: 100px; transform-origin: 0 0; pointer-events: none; fill: rgba(0,224,255,.14); stroke: #00E0FF; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(0,224,255,.8)); }
   @media (max-width: 359px) { .play-bar button { padding: 0 9px !important; font-size: 13px !important; } .g-res .btn { padding: 0 11px !important; font-size: 13px !important; } .g-cta .btn { padding: 0 14px; font-size: 15.5px; } }
-  .ground.is-off .g-cta .btn-ghost { display: none; }
+  .ground.is-off .g-cta .btn-ghost { display: none; } @media (max-height: 559px) { .g-cta .btn-ghost, .en-cta .btn-ghost { display: none; } }   /* no map to draw on there */
   @media (prefers-reduced-motion: reduce) { .ground canvas, .g-map > * { transition: opacity .2s !important; } }
   @media (min-height: 560px) and (max-height: 640px) and (max-width: 900px) { .g-res [data-v="km"], .g-res [data-v="t"], .g-res .g-follow { display: none; } }
 
@@ -1626,7 +1634,7 @@
   .co-say span { display: block; font-size: calc(84 * var(--u)); font-weight: 640; letter-spacing: -.045em; line-height: .97; } html:not([lang="en"]) .co-say span { font-size: calc(62 * var(--u)); line-height: 1; }
   .co-say span { text-wrap: balance; } .co-say i { display: inline-block; font-style: normal; animation: co-word .42s var(--in) backwards; } @keyframes co-word { from { opacity: 0; transform: translateY(10px); } }
   .co-say.is-off { opacity: 0; }
-  .co-dot { position: absolute; z-index: 5; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; touch-action: pan-y; cursor: grab; } .co-dot:active { cursor: grabbing; }
+  .co-dot { position: absolute; z-index: 5; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; touch-action: none; cursor: grab; } .co-dot:active { cursor: grabbing; }
   .co-lines { list-style: none; margin: 0; padding: 0; position: absolute; z-index: 4; left: var(--side); bottom: calc(66 * var(--u)); }
   .co-lines button { display: block; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .co-lines b { font-weight: 640; font-variant-numeric: tabular-nums; }
@@ -1997,8 +2005,10 @@
   // The jump is instant on purpose: html has scroll-behavior:smooth, so the
   // default would animate the page upward in front of the visitor.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  window.addEventListener('pageshow', function () {
-    if (location.hash) return;
+  // Only for that cache: pageshow also ends a slow first load, when the visitor
+  // may long be reading further down.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || location.hash) return;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   });
 
@@ -3212,9 +3222,9 @@
   });
 })();
 </script>
-<script src="/assets/run.js?v=61c40a41" defer></script>
-<script src="/assets/home.js?v=c59b7588" defer></script>
-<script src="/assets/rooms.js?v=ba685119" defer></script>
-<script src="/assets/more.js?v=84297f1a" defer></script>
+<script src="/assets/run.js?v=70c59259" defer></script>
+<script src="/assets/home.js?v=f33dd0ec" defer></script>
+<script src="/assets/rooms.js?v=da96abbb" defer></script>
+<script src="/assets/more.js?v=a06f0585" defer></script>
 </body>
 </html>
